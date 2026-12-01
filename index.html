@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Asset Match 資產配對</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a dating show about money, playful on the surface, exact underneath
+   IDEA a shipped dating app: four suitors' profile cards, swipe, a match sheet, then the reveal
+   PICTURE the live app in a phone frame, flanked by the heroine's profile and the suitor roster
+   COLOUR white ground, deep rose band, wine band for the stress test, sun yellow accent, one hue per suitor
+   TYPE Outfit 800 for the brand and figures + Noto Sans TC
+   LAYOUT laptop: profile | phone | roster across the rose band; narrow: phone first, panels below */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#140a0f);--ink:light-dark(#1c1016,#fbeef2);--mute:light-dark(#6b5660,#c9b2bc);--line:light-dark(#efe2e7,#3a2430);--panel:light-dark(#ffffff,#21121a);--soft:light-dark(#fff1f4,#2c1621);--band:light-dark(#e11d48,#9f1239);--rose-ink:light-dark(#4a1027,#fbeef2);--rose-deep:light-dark(#be123c,#ff8fab);--mark:light-dark(#e11d48,#ff4d73);--wine:light-dark(#3b0f22,#1d0710);--bezel:light-dark(#1c1016,#000000);--sun:#ffd23f}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.15;letter-spacing:-.01em;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.nav{position:sticky;top:0;z-index:20;background:light-dark(rgba(255,244,246,.86),rgba(33,18,26,.88));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:var(--rose-ink);display:flex;flex-wrap:wrap;align-items:center;gap:6px 20px;padding:10px max(5vw,16px);border-bottom:1px solid light-dark(rgba(225,29,72,.14),rgba(255,255,255,.1))}
+.logo{display:flex;align-items:center;gap:8px;font:800 20px Outfit,sans-serif;color:var(--rose-ink);text-decoration:none;margin-right:auto}
+.logo svg{width:28px;height:28px}
+.logo svg path:first-child{fill:var(--mark)}
+.logo svg path:last-child{stroke:#fff}
+.nav a.l{color:var(--rose-ink);text-decoration:none;font-size:15px;padding:8px 0;opacity:.92}
+.nav a.l:hover{opacity:1;text-decoration:underline}
+#match{--veil:light-dark(rgba(255,245,247,.18),rgba(20,8,14,.78));background:linear-gradient(var(--veil),var(--veil)),url(img/roses.jpg) center/cover no-repeat,light-dark(#fbe3e6,#2a1019);color:var(--rose-ink);padding-top:24px}
+#match .head h1{color:var(--rose-deep)}
+#match .side,#match .phone{box-shadow:0 18px 40px rgba(190,60,100,.18)}
+.head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 32px;margin-bottom:22px}
+.head h1{margin:0;font:800 clamp(32px,4.4vw,48px)/1.05 Outfit,"Noto Sans TC",sans-serif}
+.head h1 span{display:block;font:900 clamp(21px,2.5vw,29px)/1.3 "Noto Sans TC",sans-serif;margin-top:6px}
+.head p{margin:0;max-width:34em;font-size:17px}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px) minmax(0,1fr);gap:24px;align-items:stretch}
+.side{background:var(--panel);color:var(--ink);border-radius:22px;padding:22px;display:flex;flex-direction:column;gap:12px}
+.side h2{margin:0;font-size:19px}
+.side .foot{margin-top:auto;padding-top:14px;border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
+.side .foot b{color:var(--ink)}
+.rows{margin:0;display:grid;gap:8px}
+.rows div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dashed var(--line);padding-bottom:6px;font-size:15px}
+.rows dt{color:var(--mute)}
+.rows dd{margin:0;font-weight:700;text-align:right}
+.badge{background:var(--soft);border-radius:14px;padding:12px 14px;font-size:15px}
+.badge b{display:block;font-size:20px;color:var(--mark)}
+.spec{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 6px;font-size:13px;color:var(--mute);text-align:center}
+.spec i{height:10px;border-radius:5px;background:var(--line)}
+.spec i.on{background:var(--mark)}
+.spec b{font-weight:500}
+.spec b.on{color:var(--mark);font-weight:700}
+.hero{display:flex;gap:14px;align-items:center}
+.hero img{width:76px;height:76px;flex:none;border-radius:50%;object-fit:cover;border:3px solid var(--sun)}
+.av{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:none;border:2px solid var(--c)}
+.av.s{width:28px;height:28px;border-width:1.5px}
+.banner{height:180px;border-radius:18px;overflow:hidden;margin-bottom:12px}
+.banner img{width:100%;height:100%;object-fit:cover;object-position:50% 20%;display:block}
+.hero p{margin:0;font-size:15px}
+.hero b{font-size:20px}
+.goals{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.goals li{background:var(--soft);border-radius:14px;padding:10px 12px;font-size:14px;line-height:1.5}
+.goals b{display:block;font-size:15px}
+.how{margin:0;padding-left:1.2em;display:grid;gap:4px}
+.mine{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.mine li{display:flex;align-items:center;gap:10px;background:var(--soft);border-radius:12px;padding:8px 12px}
+.mine li.off{background:none;border:1px dashed var(--line)}
+.mine small{color:var(--mute);font-size:13px}
+.mine b{margin-left:auto;font:800 18px Outfit,"Noto Sans TC",sans-serif;white-space:nowrap}
+.mine .st2{margin-left:auto;font-size:13px;color:var(--mute);white-space:nowrap}
+.mine .now{background:var(--mark);color:#fff;border-radius:99px;padding:2px 10px}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--c);flex:none}
+.empty{color:var(--mute);font-size:15px;margin:0}
+.core{font:900 20px/1.45 "Noto Sans TC",sans-serif;color:var(--ink)}
+.phone{--veil:light-dark(rgba(255,255,255,.22),rgba(24,10,17,.74));width:100%;max-width:400px;justify-self:center;height:750px;background:linear-gradient(var(--veil),var(--veil)),url(img/bubbles.jpg) center/cover no-repeat,var(--panel);color:var(--ink);border:10px solid var(--bezel);border-radius:46px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 18px 40px rgba(60,0,20,.35)}
+.sbar{display:flex;justify-content:space-between;align-items:center;padding:8px 26px 2px;font:600 14px Outfit,sans-serif}
+.sbar svg{height:12px;width:auto}
+.ahead{display:flex;align-items:center;gap:10px;padding:6px 10px 8px 16px;border-bottom:1px solid var(--line);background:light-dark(rgba(255,255,255,.55),rgba(33,18,26,.6));-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.ahead .mk{width:26px;height:26px;color:var(--mark)}
+.ahead strong{font:800 17px Outfit,sans-serif}
+.ahead #step{margin-left:auto;font-size:13px;color:var(--mute);white-space:nowrap}
+.ib{width:44px;height:44px;border:0;background:none;border-radius:50%;display:grid;place-items:center;color:var(--mute)}
+.ib:hover{background:var(--soft)}
+.ib svg{width:20px;height:20px}
+.screen{flex:1;position:relative;overflow-x:hidden;overflow-y:auto}
+.phone{position:relative}
+.pad{padding:18px 20px 24px}
+.prog{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mute);margin-bottom:18px}
+.prog div{flex:1;height:6px;border-radius:9px;background:var(--line);overflow:hidden}
+.prog i{display:block;height:100%;background:var(--mark);border-radius:9px}
+.qt{font-size:23px;margin:0 0 18px}
+.opts{display:grid;gap:10px}
+.opt{min-height:54px;text-align:left;padding:12px 16px;border:1.5px solid light-dark(rgba(255,255,255,.9),var(--line));border-radius:16px;background:light-dark(rgba(255,255,255,.8),rgba(33,18,26,.85));-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:0 4px 14px rgba(150,90,160,.12);font-size:16px;line-height:1.45}
+.opt:hover{border-color:var(--mark);background:var(--soft)}
+.opt b{display:block;font-size:18px}
+.opt small{color:var(--mute);font-size:14px}
+.src{font-size:13px;color:var(--mute);margin:14px 0 0}
+.link{border:0;background:none;color:var(--mark);font-weight:700;padding:12px 0;min-height:44px}
+.cta{display:block;width:100%;min-height:52px;border:0;border-radius:16px;background:var(--mark);color:#fff;font-weight:700;font-size:16px;padding:14px 16px;text-align:center;text-decoration:none}
+.cta:hover{filter:brightness(1.08)}
+.cta.off{background:var(--line);color:var(--mute);cursor:default}
+.ghost{width:100%;min-height:48px;border:1.5px solid light-dark(rgba(255,255,255,.9),var(--line));border-radius:16px;background:light-dark(rgba(255,255,255,.6),rgba(33,18,26,.6));font-weight:700}
+.mut{color:var(--mute);margin:0}
+.big{font:900 32px/1.15 "Noto Sans TC",sans-serif;color:var(--mark);margin:4px 0 8px}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
+.facts div{background:var(--soft);border-radius:14px;padding:10px 12px}
+.facts dt{font-size:13px;color:var(--mute)}
+.facts dd{margin:0;font-weight:700}
+.note{font-size:13px;color:var(--mute);margin:0 0 12px}
+.deck{position:relative;margin:12px 16px 0;height:492px}
+.card{position:absolute;inset:0;background:var(--panel);border:1px solid var(--line);border-radius:22px;overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none;transition:transform .25s ease;box-shadow:0 6px 18px rgba(40,10,20,.12)}
+.card.top{cursor:grab}
+.card.under{transform:scale(.94) translateY(26px);opacity:.6}
+.ph{height:226px;background:var(--c);position:relative}
+.ph img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;-webkit-user-drag:none}
+.ph .nm{position:absolute;left:0;right:0;bottom:0;padding:34px 16px 10px;background:linear-gradient(rgba(12,4,8,0),rgba(12,4,8,.82));color:#fff}
+.ph .nm h3{margin:0;font:900 26px/1.15 "Noto Sans TC",sans-serif;color:#fff}
+.ph .nm span{font-size:14px;color:#fff;opacity:.92}
+.stamp{position:absolute;top:16px;padding:2px 12px;border:3px solid #fff;border-radius:10px;color:#fff;font:900 24px "Noto Sans TC",sans-serif;opacity:0;pointer-events:none}
+.stamp.like{left:16px;transform:rotate(-12deg)}
+.stamp.nope{right:16px;transform:rotate(12deg)}
+.cb{padding:12px 18px 16px}
+.cb h3{margin:0;font:900 25px/1.2 "Noto Sans TC",sans-serif}
+.cb h3 span{font:500 15px "Noto Sans TC",sans-serif;color:var(--mute);margin-left:8px}
+.say{margin:4px 0 8px;color:var(--mute);font-size:15px;line-height:1.5}
+.tags{display:flex;flex-wrap:wrap;gap:6px;list-style:none;padding:0;margin:0 0 8px}
+.tags li{background:var(--soft);border-radius:99px;padding:1px 10px;font-size:13px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:5px 16px;margin-bottom:8px}
+.st{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:var(--mute)}
+.m{display:inline-flex;gap:3px;flex:none}
+.m i{width:11px;height:11px;border-radius:3px;background:var(--line)}
+.m i.on{background:var(--c)}
+.pr{background:var(--soft);border-radius:14px;padding:8px 12px;font-size:14px;line-height:1.5;display:grid;gap:4px}
+.pr p{margin:0}
+.pr strong{color:var(--mark);margin-right:6px}
+.pr .ok{color:#0c8599}
+.acts{display:flex;justify-content:center;align-items:center;gap:26px;padding:14px 0 16px}
+.act{width:62px;height:62px;border-radius:50%;border:1.5px solid var(--line);background:var(--panel);display:grid;place-items:center;color:var(--mute)}
+.act svg{width:28px;height:28px}
+.act.yes{background:var(--mark);border-color:transparent;color:#fff}
+.act:hover{transform:scale(1.06)}
+.cnt{font:600 15px Outfit,sans-serif;color:var(--mute);min-width:3em;text-align:center}
+.veil{position:absolute;inset:0;background:rgba(20,5,12,.4)}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-height:94%;overflow:auto;background:var(--panel);border-radius:26px 26px 0 0;padding:20px 20px 22px;box-shadow:0 -10px 30px rgba(0,0,0,.2);animation:up .3s ease}
+@keyframes up{from{transform:translateY(100%)}to{transform:none}}
+.pct{font:800 64px/1 Outfit,sans-serif;color:var(--mark);margin:6px 0 2px}
+.lbl{font-weight:900;font-size:20px;margin:0 0 6px}
+.mini{margin:12px 0 14px;display:grid;gap:8px}
+.mini div{border-top:1px solid var(--line);padding-top:8px}
+.mini dt{font-size:13px;color:var(--mute)}
+.mini dd{margin:0;font-size:15px}
+.toast{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:6px 14px;border-radius:99px;font-size:14px;white-space:nowrap;z-index:3}
+.rep h2{margin:0 0 4px;font-size:24px}
+.rep h3{font-size:16px;margin:18px 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chips span{display:flex;align-items:center;gap:8px;background:var(--soft);border-radius:99px;padding:6px 14px;font-weight:700}
+.lk{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px 10px;margin-bottom:10px}
+.lk .bar{grid-column:1/-1;height:8px;border-radius:9px;background:var(--line);overflow:hidden}
+.lk .bar i{display:block;height:100%;background:var(--c)}
+.lk b{font:800 18px Outfit,sans-serif}
+.lk small{grid-column:1/-1;color:var(--mute);font-size:13px;line-height:1.5}
+.chk{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.chk li{display:flex;gap:10px;font-size:14px;line-height:1.55;background:var(--soft);border-radius:14px;padding:10px 12px}
+.chk svg{width:20px;height:20px;flex:none;margin-top:2px}
+.chk .ok svg,li.ok svg{color:#0c8599}
+.chk .warn svg,li.warn svg{color:var(--mark)}
+.goal{border:1.5px solid light-dark(rgba(255,255,255,.9),var(--line));border-radius:16px;padding:12px 14px;margin-bottom:10px;background:light-dark(rgba(255,255,255,.78),rgba(33,18,26,.85))}
+.goal h4{margin:0 0 6px;font-size:16px;display:flex;justify-content:space-between;gap:8px}
+.goal h4 small{font-weight:700;font-size:13px;white-space:nowrap}
+.goal p{margin:6px 0 0;font-size:14px;line-height:1.55;color:var(--mute)}
+.goal .chips{margin:6px 0 0}
+.goal .chips span{padding:3px 10px;font-size:14px}
+.y{color:#0c8599}.n{color:var(--mark)}.w{color:#e67700}
+.res{border-radius:18px;padding:14px 16px;margin:4px 0 14px;border:2px solid}
+.res.ok{background:light-dark(#e6fcf5,#0b2e26);border-color:#12b886}
+.res.no{background:light-dark(#fff4e6,#2e1d08);border-color:#f59f00}
+.res b{display:block;font:900 26px/1.2 "Noto Sans TC",sans-serif;margin:0 0 4px}
+.res.ok b{color:light-dark(#087f5b,#63e6be)}
+.res.no b{color:light-dark(#d9480f,#ffc078)}
+.res p{margin:0;font-size:15px;line-height:1.55}
+.res ul{margin:8px 0 0;padding-left:1.2em;display:grid;gap:4px;font-size:14px;line-height:1.55}
+.verdict{display:inline-block;border-radius:12px;padding:6px 14px;font-weight:900;font-size:15px;margin:2px 0 0;border:2px solid}
+.verdict.ok{background:light-dark(#e6fcf5,#0b2e26);border-color:#12b886;color:light-dark(#087f5b,#63e6be)}
+.verdict.no{background:light-dark(#fff4e6,#2e1d08);border-color:#f59f00;color:light-dark(#d9480f,#ffc078)}
+.goal.hi{border-color:var(--mark)}
+.hl{background:var(--sun);color:#3b0f22;border-radius:6px;padding:0 6px;font-weight:900}
+.twist{text-align:center}
+.twist .alarm{display:inline-block;background:var(--sun);color:#3b0f22;border-radius:99px;padding:3px 14px;font-weight:900;font-size:14px;animation:pop .5s ease}
+.twist h2{font:900 24px/1.35 "Noto Sans TC",sans-serif;margin:12px 0 6px}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+.flips{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0;text-align:left}
+.fl{perspective:800px;height:132px}
+.fc{position:relative;height:100%;transform-style:preserve-3d;animation:flip .7s ease forwards;animation-delay:var(--d)}
+.fc>div{position:absolute;inset:0;-webkit-backface-visibility:hidden;backface-visibility:hidden;border-radius:16px;overflow:hidden}
+.ff img{width:100%;height:100%;object-fit:cover;object-position:50% 20%;display:block}
+.ff span{position:absolute;left:0;right:0;bottom:0;padding:16px 10px 6px;background:linear-gradient(rgba(12,4,8,0),rgba(12,4,8,.8));color:#fff;font-weight:900}
+.fb{transform:rotateY(180deg);background:var(--panel);border:2px solid var(--c);padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+.fb b{font-size:15px;line-height:1.3;color:var(--c)}
+.fb small{font-size:13px;line-height:1.45;color:var(--mute)}
+.fb em{margin-top:auto;font-style:normal;font-size:12px;font-weight:700;color:#0c8599}
+@keyframes flip{to{transform:rotateY(180deg)}}
+.enter{animation:enter .38s cubic-bezier(.2,.7,.2,1) both}
+@keyframes enter{from{opacity:0;transform:translateY(16px)}}
+.phone.glow{animation:glow 1.2s ease}
+@keyframes glow{0%,100%{box-shadow:0 18px 40px rgba(190,60,100,.18)}35%{box-shadow:0 0 0 6px rgba(255,210,63,.85),0 0 46px 12px rgba(255,210,63,.55)}}
+.flash{position:absolute;inset:0;background:radial-gradient(circle at 50% 40%,#fff,rgba(255,255,255,0) 70%);opacity:0;pointer-events:none;animation:flash .8s ease;z-index:4}
+@keyframes flash{30%{opacity:.9}100%{opacity:0}}
+.hrt{position:absolute;bottom:-30px;pointer-events:none;z-index:5;color:var(--mark);animation:rise 2.2s ease-out forwards}
+.hrt svg{width:100%;height:100%}
+.hrt.fx{position:fixed;z-index:50;animation-name:riseV;animation-duration:2.6s}
+@keyframes riseV{0%{transform:translateY(0) scale(.6);opacity:0}15%{opacity:1}100%{transform:translateY(-100vh) scale(1.1) rotate(var(--r));opacity:0}}
+@keyframes rise{0%{transform:translateY(0) scale(.6);opacity:0}15%{opacity:1}100%{transform:translateY(-640px) scale(1.1) rotate(var(--r));opacity:0}}
+.moral{opacity:0;transform:translateY(8px);transition:opacity .5s ease,transform .5s ease}
+.moral.show{opacity:1;transform:none}
+.how li{transition:color .3s}
+.how li.on{color:var(--mark);font-weight:700}
+.how li.ok{color:var(--ink)}
+.rv{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s ease}
+.rv.in{opacity:1;transform:none}
+.tr i{animation:grow .6s cubic-bezier(.2,.7,.2,1) both}
+@keyframes grow{from{transform:scaleX(0)}}
+.ans{border:2px solid var(--mark);border-radius:16px;padding:12px 14px;margin:4px 0 10px;background:var(--soft)}
+.ans h4{margin:0 0 4px;font-size:16px}
+.ans p{margin:8px 0 0;font-size:14px;line-height:1.55}
+.mixb{display:flex;height:14px;border-radius:7px;overflow:hidden;margin:10px 0 8px;gap:2px}
+.mixb i{display:block;background:var(--c)}
+.mixl{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;font-weight:700}
+.mixl span{display:inline-flex;align-items:center;gap:6px}
+.rep .core{border-left:4px solid var(--mark);padding:4px 0 4px 12px;margin:18px 0}
+.two{display:grid;gap:10px}
+.sec h2{font-size:clamp(26px,3vw,36px);margin:0 0 8px}
+.lede{color:var(--mute);margin:0 0 20px;max-width:46em}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:500;white-space:nowrap}
+td.n{white-space:nowrap}
+td .who{display:flex;align-items:center;gap:8px;font-weight:700;white-space:nowrap}
+td .who small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+#stress{background:var(--wine);color:#fff}
+#stress .lede{color:#e9cbd6}
+.sim{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px}
+.pan{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:22px;padding:22px}
+.pan h3{margin:0 0 12px;font-size:18px}
+.sl{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 12px;margin-bottom:8px}
+.sl label{display:flex;align-items:center;gap:8px;font-weight:700}
+.sl .pc{display:flex;align-items:center;gap:4px;font:800 18px Outfit,sans-serif}
+.sl input[type=number]{width:4.4em;min-height:44px;font:800 18px Outfit,sans-serif;text-align:right;border-radius:10px;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.08);color:#fff;padding:4px 8px}
+.sl input[type=range]{grid-column:1/-1;width:100%;height:44px;accent-color:var(--sun);margin:0}
+.tot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin:12px 0 14px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.1)}
+.tot b{font:800 24px Outfit,sans-serif;color:var(--sun)}
+.tot.bad b{color:#ff8fa3}
+.tot p{flex-basis:100%;margin:0;font-size:14px;color:#e9cbd6}
+.cf{min-height:48px;padding:10px 22px;border:0;border-radius:99px;background:var(--sun);color:#3b0f22;font-weight:900}
+.cf:disabled{opacity:.4;cursor:not-allowed}
+.plab{font-size:14px;color:#e9cbd6;margin:0 0 4px}
+#cur{font-size:14px;color:#e9cbd6;margin:0 0 12px}
+.pre{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.pre button{min-height:44px;padding:8px 14px;border-radius:99px;border:1px solid rgba(255,255,255,.35);background:none;color:#fff;font-size:14px}
+.pre button:hover,.pre button.on{background:#fff;color:var(--wine)}
+.pnote{font-size:13px;color:#e9cbd6;margin:12px 0 0}
+.ros{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:16px;margin-bottom:18px}
+.ro p{margin:0;color:#e9cbd6;font-size:14px}
+.ro b{display:block;font:800 clamp(40px,5vw,60px)/1.05 Outfit,sans-serif;color:var(--sun);margin:4px 0}
+.ro small{font-size:14px;color:#e9cbd6}
+.leg{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;margin-bottom:6px}
+.leg span{display:flex;align-items:center;gap:6px}
+.leg i{width:14px;height:10px;border-radius:3px}
+.hint{font-size:13px;line-height:1.55;color:#e9cbd6;margin:0 0 8px}
+.br{display:grid;grid-template-columns:8.5em minmax(0,1fr) 5.5em;gap:12px;align-items:center;padding:10px 0;border-top:1px solid rgba(255,255,255,.14)}
+.br small{display:block;color:#e9cbd6;font-size:13px;line-height:1.4}
+.tr{position:relative;height:16px;margin:5px 0}
+.tr::after{content:"";position:absolute;left:50%;top:-4px;bottom:-4px;width:1px;background:rgba(255,255,255,.5)}
+.tr i{position:absolute;top:0;bottom:0;border-radius:3px}
+.me{background:var(--sun)}
+.gr{background:rgba(255,255,255,.42)}
+.bv{display:grid;gap:5px;text-align:right;font:600 15px Outfit,sans-serif;white-space:nowrap}
+.bv span+span{color:#e9cbd6}
+#ins{margin:14px 0 0;font-size:16px;line-height:1.65}
+.quote{font:900 clamp(26px,3.6vw,42px)/1.3 "Noto Sans TC",sans-serif;margin:0 0 26px;max-width:22em}
+.quote em{font-style:normal;color:var(--mark)}
+.buckets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:0 0 30px}
+.bk{background:var(--soft);border-radius:18px;padding:16px 18px}
+.bk h3{margin:0 0 4px;font-size:18px}
+.bk p{margin:0 0 8px;color:var(--mute);font-size:15px}
+.bk .chips{margin:0}
+.bk .chips span{padding:3px 10px;font-size:14px;background:var(--panel)}
+.calc{border:1.5px solid var(--line);border-radius:22px;padding:22px;margin:0 0 34px}
+.calc h3{margin:0 0 4px;font-size:20px}
+.calc .lede{margin:0 0 16px}
+.cin{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.cin label{display:grid;gap:6px;font-size:14px;font-weight:700}
+.cin input,.cin select{min-height:46px;border-radius:12px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);font:700 17px Outfit,"Noto Sans TC",sans-serif;padding:6px 12px;width:100%}
+.cout{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.cout div{background:var(--soft);border-radius:16px;padding:12px 14px}
+.cout span{display:block;font-size:14px;color:var(--mute)}
+.cout b{display:block;font:800 26px/1.2 Outfit,"Noto Sans TC",sans-serif;color:var(--mark);margin:2px 0}
+.cout small{font-size:13px;color:var(--mute);line-height:1.45;display:block}
+#cmsg{margin:14px 0 0;font-size:15px}
+.cout .who{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
+.cout .who span{display:inline-flex;align-items:center;gap:6px;background:var(--panel);border-radius:99px;padding:2px 10px 2px 3px;font-size:13px;font-weight:700}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.three div{background:light-dark(#ffe4ea,#3a1726);border-radius:18px;padding:20px 22px}
+.three h3{margin:0 0 8px;font-size:18px;color:var(--rose-deep)}
+.three p{margin:0;color:var(--rose-ink);font-size:15px;line-height:1.75}
+.close{margin:26px 0 0;font-size:17px}
+footer{background:var(--bg);border-top:1px solid var(--line)}
+footer h2{font-size:22px;margin:0 0 10px}
+.warnbox{border:1.5px solid var(--mark);border-radius:16px;padding:16px 18px;margin-bottom:24px}
+.warnbox p{margin:0}
+.wl{margin:0;padding-left:1.2em;display:grid;gap:8px;font-size:15px;line-height:1.6}
+.wl b{color:var(--ink)}
+details.data>summary{cursor:pointer;font:700 18px/1.4 "Noto Sans TC",sans-serif;margin:0 0 4px}
+details.data>summary small{font-weight:400;color:var(--mute);font-size:14px;margin-left:6px}
+.refs{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.refs li{padding-left:2em;text-indent:-2em;font-size:15px}
+.fine{font-size:13px;color:var(--mute);margin:20px 0 0}
+.data{margin:0 0 28px}
+.data h3{font-size:17px;margin:22px 0 6px}
+.data p{margin:0 0 8px;font-size:15px}
+.data .src{color:var(--mute);font-size:14px}
+.data table{font-size:14px;margin:0 0 6px}
+.data th,.data td{padding:8px 10px}
+.data td.r,.data th.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.data td:first-child{white-space:nowrap}
+.data td.c{background:light-dark(#fff0f6,#3a1526);font-weight:700}
+.data th small{font-weight:400;font-size:12px}
+.data ul{margin:0;padding-left:1.2em;display:grid;gap:6px;font-size:15px}
+.data .f{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px}
+@media(max-width:1000px){.stage{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.phone{grid-column:1/-1;order:-1}.sim{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.nav{position:static}.stage{grid-template-columns:minmax(0,1fr)}.phone{border:0;border-radius:24px;height:auto;min-height:700px}.sbar{display:none}.three,.buckets,.cout{grid-template-columns:minmax(0,1fr)}.cin{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.br{grid-template-columns:minmax(0,1fr) 5em}.br .bl{grid-column:1/-1}table{font-size:14px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:12px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);font-size:13px;text-align:left;flex:none}.stack td:first-child::before{content:none}.deck{margin:12px 10px 0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.fc{transform:rotateY(180deg)}}
+</style>
+</head>
+<body>
+<nav class="nav" aria-label="主要導覽">
+  <a class="logo" href="#match"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 28S3 20.4 3 11.6A6.8 6.8 0 0 1 16 8.4a6.8 6.8 0 0 1 13 3.2C29 20.4 16 28 16 28z" fill="#fff"/><path d="M9 18l4-4 3 3 6-6M18 11h4v4" fill="none" stroke="#e11d48" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Asset Match</a>
+  <a class="l" href="#match">配對 App</a>
+  <a class="l" href="#suitors">四位追求者</a>
+  <a class="l" href="#stress">壓力測試</a>
+  <a class="l" href="#lesson">核心觀念</a>
+  <a class="l" href="#refs">警語與參考資料</a>
+</nav>
+
+<section id="match" class="band">
+  <div class="wrap">
+    <div class="head">
+      <h1>Asset Match<span>四位帥哥同時追小晴，她該託付給誰？</span></h1>
+      <p>小晴 24 歲，剛出社會。現金、投資等級債 ETF、成長型 ETF、價值型 ETF 同時在追她。滑一輪，看看她該把哪一筆錢託付給誰。四位追求者代表資產類別，不代表任何特定商品。</p>
+    </div>
+    <div class="stage">
+      <aside class="side" aria-live="polite" id="left"></aside>
+
+      <div class="phone" role="application" aria-label="Asset Match 配對 App">
+        <div class="sbar"><span id="clk">9:41</span><svg viewBox="0 0 54 12" aria-hidden="true"><rect x="0" y="8" width="3" height="4" rx="1" fill="currentColor"/><rect x="5" y="5" width="3" height="7" rx="1" fill="currentColor"/><rect x="10" y="2" width="3" height="10" rx="1" fill="currentColor"/><rect x="15" y="0" width="3" height="12" rx="1" fill="currentColor"/><rect x="28" y="1" width="22" height="10" rx="3" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="30" y="3" width="15" height="6" rx="1.5" fill="currentColor"/><rect x="51" y="4" width="2" height="4" rx="1" fill="currentColor"/></svg></div>
+        <div class="ahead">
+          <svg class="mk" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 28S3 20.4 3 11.6A6.8 6.8 0 0 1 16 8.4a6.8 6.8 0 0 1 13 3.2C29 20.4 16 28 16 28z" fill="currentColor"/><path d="M9 18l4-4 3 3 6-6M18 11h4v4" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <strong>Asset Match</strong>
+          <span id="step"></span>
+          <button class="ib" id="reset" aria-label="回到開始"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        </div>
+        <div class="screen" id="scr"></div>
+      </div>
+
+      <aside class="side" aria-live="polite">
+        <h2>四位追求者</h2>
+        <ul class="mine" id="mine"></ul>
+        <div class="foot moral" id="moral">
+          <p class="core" style="margin:0 0 6px">感情裡專一是美德，投資裡專一是風險。</p>
+          值得終生託付的，不一定是一個人，而是一個組合。
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<section id="suitors" class="band sec">
+  <div class="wrap">
+    <h2>四位追求者的完整檔案</h2>
+    <p class="lede">能力值是本組整理的相對比較（1 到 5 格），不是精確數字。</p>
+    <div class="scroll"><table class="stack" id="tbl"></table></div>
+  </div>
+</section>
+
+<section id="stress" class="band sec">
+  <div class="wrap">
+    <h2>約會實境秀：走過三段真實行情</h2>
+    <p class="lede">以 2019–2025 年公開指數的年報酬代表三位追求者，過去績效不代表未來表現。<a href="#data" id="todata" style="color:#fff">數據與算法</a></p>
+    <div class="sim">
+      <div class="pan">
+        <h3>設定你的組合</h3>
+        <div id="sliders"></div>
+        <div class="tot" id="tot"><span>合計 <b id="tsum">100%</b></span><button class="cf" id="cf" disabled>確認組合</button><p id="tmsg"></p></div>
+        <p class="plab">或套用示意組合：</p>
+        <div class="pre" id="pre"></div>
+        <p class="pnote" id="pnote">股6債4 的股票由價值型、成長型各半。現金以 0% 計算。</p>
+      </div>
+      <div class="pan" aria-live="polite">
+        <p id="cur"></p>
+        <div class="ros">
+          <div class="ro"><p>最難熬的冷戰期（1 年）</p><b id="roB"></b><small id="roBg"></small></div>
+          <div class="ro"><p>全程（7 年）</p><b id="roF"></b><small id="roFg"></small></div>
+        </div>
+        <div class="leg"><span><i class="me"></i>你的組合</span><span><i class="gr"></i>全押成長型 ETF</span></div>
+        <p class="hint">黃色是你的組合，灰色是全押成長型的對照。</p>
+        <div id="bars"></div>
+        <p id="ins"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="lesson" class="band sec">
+  <div class="wrap">
+    <p class="quote">感情裡專一是美德，投資裡專一是風險。<br><em>先分桶，再配對：沒有完美的資產，只有適合你的組合。</em></p>
+    <div class="calc">
+      <h3>換你分分看：你的錢先分三桶</h3>
+      <p class="lede">預設是小晴的數字。</p>
+      <div class="cin">
+        <label>目前存款（元）<input type="number" id="c-sav" min="0" step="1000" inputmode="numeric" value="400000"></label>
+        <label>每月生活費（元）<input type="number" id="c-exp" min="0" step="1000" inputmode="numeric" value="15000"></label>
+        <label>緊急預備金要存<select id="c-mon"><option value="3" selected>3 個月</option><option value="4">4 個月</option><option value="5">5 個月</option><option value="6">6 個月</option></select></label>
+        <label>3 年內要用的錢（元）<input type="number" id="c-short" min="0" step="1000" inputmode="numeric" value="35000"></label>
+      </div>
+      <div class="cout" aria-live="polite">
+        <div><span>緊急預備金桶</span><b id="o-e"></b><small>隨時拿得到</small><p class="who" id="w-e"></p></div>
+        <div><span>短期目標桶</span><b id="o-s"></b><small>3 年內要用</small><p class="who" id="w-s"></p></div>
+        <div><span>長期目標桶</span><b id="o-l"></b><small>3 年以上不用</small><p class="who" id="w-l"></p></div>
+      </div>
+      <p id="cmsg"></p>
+      <p class="fine" style="margin-top:8px">依用途分桶的示意，不是投資建議。</p>
+    </div>
+    <div class="three">
+      <div><h3>交往前，先想清楚要什麼</h3><p>每筆錢都有自己的任務和期限：小晴的預備金隨時要用、旅費明年要用、退休金 30 年後才用。先替每筆錢排好時間表，再想想自己扛得住多大的起伏，最後才挑對象，而不是跟著最近最紅的那位走。</p></div>
+      <div><h3>別在冷戰期提分手</h3><p>感情難免有冷戰，市場也一樣：低潮什麼時候來、會拖多久，沒有人說得準。短期要用的錢先交給阿現，長期桶就不必在低點被迫分手。在 2019–2025 年的指數資料裡，撐過 2022 年的冷戰期，才等到後來的回升；過去績效不代表未來表現。</p></div>
+      <div><h3>固定約會，不必猜最佳時機</h3><p>感情靠一次次固定約會慢慢累積，投資也可以每月固定投入一點。小晴每月都有結餘：先把預備金補到 6 個月，再定期定額投入長期桶，讓固定的扣款日替她決定進場時間，不用自己猜高低點。</p></div>
+    </div>
+    <p class="close">好的另一半讓你更自在地過自己的日子，好的配置也是。錢交給對的組合各司其職，小晴不用天天盯盤，日本照樣去，日子照樣過。</p>
+  </div>
+</section>
+
+<footer id="refs" class="band">
+  <div class="wrap">
+    <div class="warnbox">
+      <h2>風險警語</h2>
+      <ul class="wl">
+        <li><b>教學示範，不是投資建議。</b>本網站為國立政治大學「現代金融實務：資產管理的實戰與挑戰」期末成果發表的教學示範，不構成任何投資建議，也不是任何金融商品的廣告、推介或勸誘。</li>
+        <li><b>人物與情境皆為虛構。</b>小晴，以及她的年齡、收入、存款、生活費與理財目標皆為虛構；人物照片以 AI 生成，與真實人物無關。</li>
+        <li><b>只代表資產類別。</b>四位追求者分別代表現金、投資等級債 ETF、成長型 ETF、價值型 ETF 四種資產類別，不代表任何特定商品、公司或發行機構。試算用公開指數代表各資產類別；指數不能直接投資，實際的 ETF 另有費用與追蹤誤差。</li>
+        <li><b>過去績效不代表未來表現。</b>壓力測試使用 2019–2025 年公開指數的年報酬試算，只是過去一段歷史行情，不代表未來報酬，也不保證獲利。</li>
+        <li><b>試算經過簡化。</b>假設每段開始時回到設定比例、現金報酬為 0%，並直接使用指數的含息年報酬，未扣除費用、交易成本與稅，也未計入匯率變動（指數以美元計價）。冷戰期的數字是整年結算的結果，年中最低點可能跌得更深。</li>
+        <li><b>每種資產都有風險。</b>股票型 ETF 價格會隨市場波動，可能大幅下跌；投資等級債 ETF 有利率風險與信用風險，利率上升時價格可能下跌，也可能與股票同時下跌；現金雖然不會波動，長期購買力會被通膨侵蝕。投資標的若涉及海外市場，另有匯率風險。</li>
+        <li><b>配息不保證。</b>ETF 的配息金額與頻率不保證，配息也可能來自本金。</li>
+        <li><b>分散不能消除風險。</b>資產配置與分散投資可以降低波動，但不能消除風險，也不保證不會虧損。</li>
+        <li><b>不是正式評估。</b>配對測驗、契合度、參考解答與分桶試算皆為簡化示範，不是金融機構正式的風險屬性評估（KYC）或適合度評估；參考解答只適用於小晴的虛構條件。</li>
+        <li><b>投資一定有風險。</b>最大損失可能是全部本金。實際投資前，請向金融機構完成風險屬性評估，並詳閱公開說明書與投資人須知。</li>
+      </ul>
+    </div>
+    <details class="data" id="data">
+      <summary>本網站使用的數據<small>來源、換算方式與結果</small></summary>
+      <p class="src">數字取自公開的指數年報酬：成哥用 Russell 1000 成長指數、實哥用 Russell 1000 價值指數（FTSE Russell, 2026），債哥用 Bloomberg 美國公司債指數（Bloomberg, 2025, 2026; YCharts, 2026），皆為含息總報酬、以美元計價。指數只用來代表資產類別，不對應任何商品；以下表格與觀察由本組計算、整理。</p>
+
+      <h3>表 1　各年含息報酬（公開資料）</h3>
+      <div class="scroll"><table>
+        <thead><tr><th>追求者</th><th class="r">2019</th><th class="r">2020</th><th class="r">2021</th><th class="r">2022</th><th class="r">2023</th><th class="r">2024</th><th class="r">2025</th></tr></thead>
+        <tbody>
+          <tr><td>實哥<br><small>Russell 1000 價值指數</small></td><td class="r">+26.54%</td><td class="r">+2.80%</td><td class="r">+25.16%</td><td class="r c">−7.54%</td><td class="r">+11.46%</td><td class="r">+14.37%</td><td class="r">+15.91%</td></tr>
+          <tr><td>成哥<br><small>Russell 1000 成長指數</small></td><td class="r">+36.39%</td><td class="r">+38.49%</td><td class="r">+27.60%</td><td class="r c">−29.14%</td><td class="r">+42.68%</td><td class="r">+33.36%</td><td class="r">+18.56%</td></tr>
+          <tr><td>債哥<br><small>Bloomberg 美國公司債指數</small></td><td class="r">+14.54%</td><td class="r">+9.89%</td><td class="r">−1.04%</td><td class="r c">−15.76%</td><td class="r">+8.52%</td><td class="r">+2.13%</td><td class="r">+7.77%</td></tr>
+        </tbody>
+      </table></div>
+
+      <h3>表 2　四位追求者在三段行情的表現（本組計算）</h3>
+      <div class="scroll"><table>
+        <thead><tr><th>追求者</th><th class="r">熱戀期<br><small>2019–2021</small></th><th class="r">冷戰期<br><small>2022</small></th><th class="r">復合期<br><small>2023–2025</small></th><th class="r">全程<br><small>7 年</small></th></tr></thead>
+        <tbody>
+          <tr><td>實哥・價值型</td><td class="r">+62.81%</td><td class="r c">−7.54%</td><td class="r">+47.76%</td><td class="r">+122.43%</td></tr>
+          <tr><td>成哥・成長型</td><td class="r">+141.02%</td><td class="r c">−29.14%</td><td class="r">+125.59%</td><td class="r">+285.28%</td></tr>
+          <tr><td>債哥・投資等級債</td><td class="r">+24.56%</td><td class="r c">−15.76%</td><td class="r">+19.44%</td><td class="r">+25.33%</td></tr>
+          <tr><td>阿現・現金</td><td class="r">0%</td><td class="r c">0%</td><td class="r">0%</td><td class="r">0%（簡化假設）</td></tr>
+        </tbody>
+      </table></div>
+      <p><b>怎麼換算：</b>多年報酬 ＝ 各年（1＋年報酬）連乘後減 1。例：成哥熱戀期 <span class="f">1.3639 × 1.3849 × 1.2760 − 1 ≈ +141.02%</span>。選 2019–2025 年，是因為這 7 年剛好包含連續上漲、2022 年股債同跌，以及之後的回升。</p>
+      <p><b>誰跟誰同進退：</b>成哥和實哥都是股票，這 7 年有 6 年同漲、1 年同跌，但幅度可以差很多（2020 年成哥 +38.49%、實哥 +2.80%）。債哥的節奏和股票不完全一樣，但 2022 年升息，三位一起下跌。</p>
+
+      <h3>表 3　組合試算（本組計算）</h3>
+      <p>算法：每一段開始時，組合回到設定的比例；組合該段報酬 ＝ 各資產比例 × 該資產該段報酬的加總；全程報酬 ＝ 三段報酬連乘後減 1。現金以 0% 計算，未扣除費用、交易成本與稅，也未計入匯率變動。</p>
+      <div class="scroll"><table>
+        <thead><tr><th>組合</th><th class="r">熱戀期</th><th class="r">冷戰期</th><th class="r">復合期</th><th class="r">全程</th></tr></thead>
+        <tbody>
+          <tr><td>小晴的參考解答<br><small>現金 20%、債 24%、價值 56%</small></td><td class="r">+41.07%</td><td class="r">−8.00%</td><td class="r">+31.41%</td><td class="r">+70.54%</td></tr>
+          <tr><td>小晴的長期桶（32 萬）<br><small>債 30%、價值 70%</small></td><td class="r">+51.34%</td><td class="r">−10.01%</td><td class="r">+39.26%</td><td class="r">+89.67%</td></tr>
+          <tr><td>全押成長型 ETF</td><td class="r">+141.02%</td><td class="r">−29.14%</td><td class="r">+125.59%</td><td class="r">+285.28%</td></tr>
+        </tbody>
+      </table></div>
+      <p>冷戰期帳面少的錢（假設小晴在冷戰期開始時投入 40 萬）：債哥 9.6 萬 × 15.76% ＋ 實哥 22.4 萬 × 7.54% ≈ 1.51 萬 ＋ 1.69 萬 ≈ <b>3.20 萬</b>。這筆錢占 40 萬約 8.0%，占 32 萬長期桶約 10.0%，是同一筆虧損，只是分母不同。</p>
+
+      <h3>本組觀察</h3>
+      <ul>
+        <li>成哥的全程報酬約是實哥的 2.3 倍，2022 年的跌幅卻約是 3.9 倍：想要更高的報酬，就要承受更大的起伏。</li>
+        <li>2022 年債哥跌 15.76%，比實哥的 7.54% 還多，所以長期桶加了債哥，那一年反而多跌（−10.01% 對 −7.54%）。股債節奏不同是長期的傾向，不保證每一年都互補。</li>
+      </ul>
+
+    </details>
+    <h2>參考文獻</h2>
+    <ul class="refs">
+      <li>Bloomberg. (2025, January 16). <i>Looking back at 2024: Fixed income</i>. Bloomberg Professional Services.</li>
+      <li>Bloomberg. (2026, January 15). <i>Looking back at 2025: Fixed income</i>. Bloomberg Professional Services.</li>
+      <li>FTSE Russell. (2026). <i>Russell U.S. growth and value indexes: Performance quilt</i> [Data as of September 30, 2026]. LSEG. https://www.lseg.com/content/dam/ftse-russell/en_us/documents/other/russell-us-growth-and-value-indexes.pdf</li>
+      <li>YCharts. (2026). <i>Bloomberg US Corporate Total Return</i> [Annual performance]. Retrieved December 1, 2026, from https://ycharts.com/indices/%5EBBUSCOTR</li>
+    </ul>
+  </div>
+</footer>
+
+<script>
+{
+const A=[
+ {id:'cash',name:'現金',nick:'阿現',pos:'50% 18%',c:'#495057',role:'流動性擔當',job:'緊急預備金、3 年內要用的錢',line:'跟我在一起，你隨時都找得到我。我不會讓你擔心，只是不太會長大。',perk:'看得到、拿得到：價值不波動，隨時可以用。',tags:['安全感','隨傳隨到','佛系'],st:{g:1,v:1,l:5,i:1},risk:'不太會長大，長期只放現金，購買力會被通膨慢慢吃掉。',fact:'試算中現金報酬以 0% 計算：不會跌，也不會長大。',fit:'3 到 6 個月生活費的緊急預備金、3 年內要用的錢',unfit:'3 年以上才要用的長期目標，例如退休金'},
+ {id:'bond',name:'投資等級債 ETF',nick:'債哥',pos:'50% 18%',c:'#1971c2',role:'穩定器',job:'降低整體波動、定期付息',line:'我信用不錯，通常會定期配息。股市心情不好時，我通常比較冷靜。',perk:'通常定期配息，波動多半比股票小，能幫組合降低起伏。',tags:['守信用','冷靜','怕升息'],st:{g:2,v:2,l:4,i:4},risk:'利率上升時價格會下跌；發行公司仍有違約的可能；配息不保證，也可能來自本金。',fact:'美國投資等級公司債指數 2020 年上漲 9.89%，2022 年升息時下跌 15.76%。',fit:'想降低整體波動、需要穩定現金流的人',unfit:'一年內就要用、完全不能接受虧損的錢'},
+ {id:'growth',name:'成長型 ETF',nick:'成哥',pos:'50% 18%',c:'#f76707',role:'長期成長・衝刺型',job:'成長潛力較高，波動也最大',line:'我很有野心，跟著我，帶你去看更大的世界。',perk:'買的是市場看好會快速成長的公司，長期報酬的想像空間較大。',tags:['有野心','話題王','情緒化'],st:{g:5,v:5,l:4,i:1},risk:'情緒起伏最大，跌起來也最兇；評價偏高，對利率很敏感。',fact:'美國大型成長股指數 2022 年下跌 29.14%，2023 年又上漲 42.68%。',fit:'7 年以上不會用到、一年跌 30% 也撐得住的錢',unfit:'3 年內就要用的錢'},
+ {id:'value',name:'價值型 ETF',nick:'實哥',pos:'50% 18%',c:'#6741d9',role:'長期成長・穩健型',job:'成熟公司，波動中等',line:'我不浮誇：投資的公司成熟、價格實在，有時還會發股利給你。',perk:'買的是經營成熟、股價相對便宜的公司，部分會配發股利。',tags:['成熟穩重','務實','慢熱'],st:{g:3,v:3,l:4,i:3},risk:'終究是股票，大盤下跌時一樣會跌；也可能長期被市場冷落。',fact:'美國大型價值股指數 2022 年只跌 7.54%，比成哥抗跌；但 2020 年成哥大漲時，它只漲 2.80%。',fit:'3 年以上不會用到、能接受 10% 到 20% 波動的錢',unfit:'短期要用、跌一點就睡不著的錢'}
+];
+const STAT=[['g','成長潛力'],['v','波動程度'],['l','變現速度'],['i','現金流']];
+const XQMIX={cash:20,bond:24,value:56,growth:0};
+const isXQAns=()=>S.mode==='xq'&&S.liked.length===3&&['cash','bond','value'].every(k=>S.liked.includes(k));
+const XQNOTE='小晴的參考解答：阿現 8 萬（20%）、債哥 9.6 萬（24%）、實哥 22.4 萬（56%）。現金以 0% 計算。';
+const LTNOTE='小晴的長期桶：只看 32 萬，債哥 30%、實哥 70%。少了阿現緩衝，冷戰期跌得比整體多。';
+const PNOTE='股6債4 的股票由價值型、成長型各半。現金以 0% 計算。';
+const XQ={ans:{H:4,T:2,G:'grow',E:0},bio:'24 歲，剛出社會的新鮮人。月薪 3.5 萬，住家裡，學生時期打工和紅包存了 40 萬。想找一個值得終生託付的人。',
+ goals:[['想要安全感','還沒有緊急預備金。每月生活費約 1.5 萬，3 個月就是 4.5 萬。'],['明年想去日本','一年內就要用的旅費，約 3.5 萬。'],['老了不用靠別人','剩下的 32 萬想存退休金，時間還有 30 年以上。']],
+ mind:'第一次投資。帳上跌 10% 會緊張，但知道要放長期。'};
+const Q=[
+ {k:'H',t:'這筆錢預計多久以後會用到？',o:[['一年內',1],['1 到 3 年',2],['3 到 7 年',3],['7 年以上',4]]},
+ {k:'T',t:'假設你投入 10 萬，帳面跌到多少你還睡得著？',o:[['少幾千塊就開始焦慮',1],['跌到 9 萬（−10%）還行，但會一直盯盤',2],['跌到 8 萬（−20%）也能接受，計畫照走',3],['沒經歷過，說不準',0]]},
+ {k:'G',t:'你最希望這筆錢幫你做到什麼？',o:[['需要時拿得到，不要變少','safe'],['定期有一筆現金流','income'],['長期慢慢累積、跟上通膨','grow'],['追求比較高的成長','high']]},
+ {k:'E',t:'你已經存好 3 到 6 個月生活費的緊急預備金了嗎？',o:[['已經存好了',1],['還沒有',0]]}
+];
+const HL={1:'一年內',2:'1 到 3 年',3:'3 到 7 年',4:'7 年以上'},TL={0:'不確定',1:'一虧就不安',2:'約 10%',3:'約 20%'},GL={safe:'不要變少',income:'穩定現金流',grow:'長期累積',high:'較高成長'},EL={1:'已存好',0:'還沒有'};
+const BK=[
+ {id:'e',t:'緊急預備金桶',d:'3 到 6 個月生活費，隨時拿得到。',k:['cash']},
+ {id:'s',t:'短期目標桶',d:'3 年內要用的錢，例如旅費、學費。以阿現為主；1 到 3 年後才用的，可以搭配少量債哥，但升息的年份他也會跌。',k:['cash','bond']},
+ {id:'l',t:'長期目標桶',d:'3 年以上才用，例如退休金。股債比例依承受度調整，越長越能承受股票的起伏。',k:['bond','value','growth']}
+];
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fresh=()=>({mode:'',step:'start',q:0,ans:{},i:0,liked:[],passed:[]});
+let S=fresh(),busy=false;
+const $=id=>document.getElementById(id);
+const scr=$('scr');
+const byId=id=>A.find(a=>a.id===id);
+const ICX='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
+const ICH='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8.5-5.2-8.5-11.2A4.8 4.8 0 0 1 12 7a4.8 4.8 0 0 1 8.5 2.8C20.5 15.8 12 21 12 21z" fill="currentColor"/></svg>';
+const ICOK='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M7.5 12.5l3 3 6-6.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const ICW='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M12 7v6M12 16.5v.5" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>';
+
+const HEROINE='<img src="img/xiaoqing-a.jpg" alt="小晴">';
+const AV=(id,s)=>{const a=byId(id);return `<img class="av${s?' s':''}" src="img/${id}-a.jpg" alt="" style="--c:${a.c}">`;};
+const meter=(n,c)=>`<span class="m" style="--c:${c}" aria-label="${n} 分（滿分 5）">${[1,2,3,4,5].map(k=>`<i class="${k<=n?'on':''}"></i>`).join('')}</span>`;
+
+function compat(id,ans){
+ ans=ans||S.ans;
+ const H=ans.H||1,T=ans.T||1,G=ans.G,E=ans.E;let b=50;const f=[];
+ if(id==='cash'){b=55;
+  if(H===1)f.push([35,'一年內就要用的錢，放在不會波動的地方最安心。']);
+  if(!E)f.push([30,'還沒有緊急預備金，先讓現金守住 3 到 6 個月的生活費。']);
+  if(G==='safe')f.push([15,'你最在乎錢不要變少，現金的價值最穩定。']);
+  if(H>=3&&E)f.push([-30,'這筆錢 3 年以上才會用到，長期只放現金，購買力會被通膨慢慢吃掉。']);
+  if(G==='high')f.push([-20,'你想追求成長，但現金幾乎不會長大。']);}
+ if(id==='bond'){b=55;
+  if(H===1)f.push([-25,'一年內就要用：利率一變動，債券價格也可能下跌。']);
+  if(H>=2)f.push([10,'有一年以上的時間，可以讓利息慢慢累積。']);
+  if(G==='income')f.push([20,'你想要穩定的現金流，定期配息是債哥的強項，但配息不保證。']);
+  if(G==='safe')f.push([10,'波動通常比股票小，適合想穩一點的你。']);
+  if(T<=2)f.push([10,'你不太能承受大跌，波動較小的債哥能幫你穩住情緒。']);
+  if(G==='high')f.push([-15,'你想追求高成長，債券的報酬潛力相對有限。']);}
+ if(id==='value'){
+  if(H<=2)f.push([-30,'3 年內要用的錢放在股票，遇到下跌可能來不及等它回來。']);
+  if(H>=3)f.push([15,'有 3 年以上的時間，比較能陪股票走過起伏。']);
+  if(T===1)f.push([-20,'一看到虧損就不安的話，股票的起伏會讓你很難熬。']);
+  if(T>=2)f.push([10,'你能接受一定的下跌，跟股票的個性合得來。']);
+  if(G==='grow')f.push([15,'想長期累積、跟上通膨，成熟穩健的公司是好夥伴。']);
+  if(G==='income')f.push([10,'部分成熟公司會配發股利。']);
+  if(G==='safe')f.push([-15,'你最在乎不要虧，但股票沒有保本。']);}
+ if(id==='growth'){b=45;
+  if(H<=2)f.push([-35,'3 年內要用的錢放成長型 ETF 太冒險：成長股指數 2022 年曾一年跌掉約 3 成。']);
+  if(H===4)f.push([20,'7 年以上的時間，足夠陪成長型 ETF 走過低潮。']);
+  if(T===1)f.push([-30,'一看到虧損就不安的話，成哥的大起大落會讓你很難熬。']);
+  if(T===2)f.push([-10,'你能接受約 10% 的下跌，但成哥的跌幅可能更大。']);
+  if(T===3)f.push([15,'你能接受約 20% 的下跌，比較撐得住它的起伏；但成長股指數 2022 年曾一年跌約 3 成，要先有心理準備。']);
+  if(G==='high')f.push([25,'你想追求較高的成長，成哥的成長潛力最高，但跌起來也最兇。']);
+  if(G==='safe')f.push([-25,'你最在乎不要虧，成哥剛好是波動最大的那一位。']);}
+ if(id!=='cash'&&!E)f.push([-15,'先存好緊急預備金，再來談其他交往對象。']);
+ const s=Math.max(5,Math.min(98,b+f.reduce((a,x)=>a+x[0],0)));
+ const neg=f.filter(x=>x[0]<=-15).sort((a,c)=>a[0]-c[0]),pos=f.filter(x=>x[0]>0).sort((a,c)=>c[0]-a[0]);
+ const why=((s<55&&neg[0])||pos[0]||neg[0]||[0,'個性不算特別合，也不算特別不合。'])[1];
+ return {s,why,lab:s>=75?'天作之合':s>=55?'可以交往看看':s>=35?'需要磨合':'個性不合'};
+}
+function ptype(ans){
+ ans=ans||S.ans;const sc=(ans.H||1)+(ans.T||1);
+ if(sc<=3)return {n:'安全感優先型',d:'你最在乎錢不要變少、需要時拿得到。'};
+ if(sc===4)return {n:'穩健陪伴型',d:'可以接受一點起伏，但希望整體走得穩。'};
+ if(sc<=6)return {n:'平衡成長型',d:'有時間，也有一定的承受度，適合攻守兼顧。'};
+ return {n:'積極追夢型',d:'時間長、承受度高，比較能陪波動大的資產走過低潮。'};
+}
+function checks(){
+ const L=S.liked,has=k=>L.includes(k),stock=has('growth')||has('value'),out=[];
+ if(!L.length)out.push([0,'你一個都沒有配對。暫時不投資也是一種選擇，但至少讓現金守住你的緊急預備金。']);
+ else if(L.length===1)out.push([0,'感情裡專一是美德，投資裡專一是風險：只押一種資產，好壞都由它一個決定。']);
+ if(has('growth')&&has('value')&&!has('bond'))out.push([0,'成哥和實哥看起來個性不同，但兩位都是股票，大方向常常一起漲、一起跌，2022 年就一起下跌。'+(has('cash')?'現金只是降低投入比例，你承擔風險的部分其實只押在股票上。':'只配對股票，不算真正分散。')]);
+ if(S.ans.E===0&&!has('cash'))out.push([0,'還沒有緊急預備金，卻沒有配對現金：先準備 3 到 6 個月的生活費，再投資其他資產。']);
+ if(S.ans.H<=2&&stock)out.push([0,'這筆錢 3 年內要用，卻配對了波動較大的股票型 ETF：短期遇到下跌，可能沒有時間等它回來。']);
+ const low=L.filter(k=>compat(k).s<35).map(k=>byId(k).nick);
+ if(low.length)out.push([0,`你喜歡的${low.join('、')}跟你的條件不太合，交往前再想想。`]);
+ if(stock&&has('bond'))out.push([1,'股票型 ETF 和投資等級債 ETF 的漲跌節奏不完全一樣，放在一起通常能降低整體起伏。但升息時兩者也可能同跌，2022 年就是例子。']);
+ if(L.length>=2&&!out.some(x=>x[0]===0))out.push([1,'你的組合有攻有守，而且都跟你的條件合得來。']);
+ return out;
+}
+function rStart(){
+ return `<div class="pad"><h2 class="qt">今天你想怎麼玩？</h2><div class="opts">
+ <button class="opt" data-mode="xq"><b>幫小晴選對象</b><small>看完小晴的故事，幫她滑過四位追求者，再看配對解析。</small></button>
+ <button class="opt" data-mode="me"><b>測測我自己</b><small>回答四個問題，看看你跟誰合得來。</small></button></div>
+ <p class="src">四位追求者代表資產類別，不代表任何特定商品。</p></div>`;
+}
+function rStory(){
+ return `<div class="pad"><div class="banner"><img src="img/xiaoqing.jpg" alt="小晴"></div><p style="margin:0"><b style="font-size:20px">小晴</b>　${XQ.bio}</p>
+ <h3 style="margin:16px 0 8px;font-size:16px">她的理想生活</h3><ul class="goals">${XQ.goals.map(([t,d])=>`<li><b>${t}</b>${d}</li>`).join('')}</ul>
+ <p style="margin:12px 0 16px;font-size:15px"><b>她的個性：</b>${XQ.mind}</p>
+ <button class="cta" data-go>看看四位追求者</button><p class="src">喜歡就往右滑或按愛心，可以喜歡不只一位。</p></div>`;
+}
+function rQuiz(){
+ const q=Q[S.q];
+ return `<div class="pad"><div class="prog"><div><i style="width:${(S.q+1)/Q.length*100}%"></i></div><span>${S.q+1}／${Q.length}</span></div>
+ <h2 class="qt">${q.t}</h2><div class="opts">${q.o.map((o,i)=>`<button class="opt" data-a="${i}">${o[0]}</button>`).join('')}</div>
+ <button class="link" data-back>上一步</button></div>`;
+}
+function rType(){
+ const t=ptype(),a=S.ans;
+ return `<div class="pad"><p class="mut">你的投資人類型</p><h2 class="big">${t.n}</h2><p style="margin:0">${t.d}</p>
+ <dl class="facts"><div><dt>使用期間</dt><dd>${HL[a.H]}</dd></div><div><dt>可承受下跌</dt><dd>${TL[a.T]}</dd></div><div><dt>目標</dt><dd>${GL[a.G]}</dd></div><div><dt>緊急預備金</dt><dd>${EL[a.E]}</dd></div></dl>
+ ${a.T===0?'<p class="note">你選了「不確定」，我們先用保守的方式估計。</p>':''}
+ <p class="note">這是簡化的示範測驗，不是金融機構正式的風險屬性評估（KYC）。</p>
+ <button class="cta" data-go>開始配對：認識四位追求者</button></div>`;
+}
+function card(a,top){
+ return `<article class="card ${top?'top':'under'}" aria-label="${a.nick}，${a.name}">
+ <div class="ph" style="--c:${a.c}"><img src="img/${a.id}.jpg" alt="" style="object-position:${a.pos}" draggable="false"><div class="nm"><h3>${a.nick}</h3><span>${a.name}</span></div><span class="stamp like">喜歡</span><span class="stamp nope">略過</span></div>
+ <div class="cb"><p class="say">「${a.line}」</p>
+ <ul class="tags">${a.tags.map(t=>`<li>#${t}</li>`).join('')}</ul>
+ <div class="stats">${STAT.map(([k,l])=>`<div class="st"><span>${l}</span>${meter(a.st[k],a.c)}</div>`).join('')}</div>
+ <div class="pr"><p><strong class="ok">好處</strong>${a.perk}</p><p><strong>地雷</strong>${a.risk}</p></div></div></article>`;
+}
+function rSwipe(){
+ const a=A[S.i],n=A[S.i+1];
+ return `<div class="deck">${n?card(n,false):''}${card(a,true)}</div>
+ <div class="acts"><button class="act no" data-act="0" aria-label="略過${a.nick}">${ICX}</button><span class="cnt">${S.i+1}／${A.length}</span><button class="act yes" data-act="1" aria-label="喜歡${a.nick}">${ICH}</button></div>`;
+}
+const chipsOf=L=>`<div class="chips">${L.map(k=>`<span>${AV(k,1)}${byId(k).nick}</span>`).join('')}</div>`;
+function evalXQ(){
+ const L=S.liked,has=k=>L.includes(k),stock=has('growth')||has('value'),fix=[];
+ const c=has('cash')?['ok','照顧到了']:['no','沒照顧到'];
+ if(!has('cash'))fix.push('緊急預備金和日本旅費沒人負責：一年內就要用的錢，要交給阿現。');
+ let g3;
+ if(!stock&&!has('bond')){g3=['no','沒照顧到'];fix.push('退休金沒人負責：30 年以上的錢，需要股票幫她長大。');}
+ else if(!stock){g3=['no','長不大'];fix.push('長期桶只有債哥，30 年的錢成長有限：要加入一位股票型追求者。');}
+ else{
+  if(!has('bond'))fix.push('長期桶只有股票，起伏太大：加入節奏和股票不同的債哥當緩衝。');
+  if(!has('value'))fix.push('成哥冷戰期約 −29%，遠超過她「跌 10% 會緊張」的界線：換成慢熱的實哥比較抱得住。');
+  g3=!has('bond')?['w','少了緩衝']:!has('value')?['w','起伏太大']:['ok','照顧到了'];
+ }
+ if(has('growth')&&has('value'))fix.push('成哥和實哥都是股票，常常同漲同跌，兩個都選分散效果有限；以她怕跌的個性，留實哥就夠了。');
+ const g=[c,c,g3],miss=g.filter(x=>x[0]!=='ok').length;
+ return {g,fix,miss,perfect:isXQAns()};
+}
+function rTwist(){
+ const xq=S.mode==='xq',who=xq?'小晴，妳':'你',n=S.liked.length,ok=isXQAns();
+ return `<div class="pad twist"><span class="alarm">反轉時刻</span>
+ ${ok?`<h2>小晴沒有只選一位，<br>而是讓三位各司其職</h2>
+ <p class="mut">阿現顧生活費和旅費，債哥幫忙緩衝起伏，實哥陪她走 30 年。</p>`:`<h2>等等！${who}是在選戀愛對象，<br>還是在管理資產？</h2>
+ <p class="mut">愛情可以專一，投資卻不宜過度集中。${n?`這一輪右滑了 ${n} 位。`:'這一輪一位都沒有右滑。'}</p>`}
+ ${xq?(()=>{const v=evalXQ();return v.perfect?'<p class="verdict ok">✓ 配對成功：三個目標都有人負責</p>':`<p class="verdict no">${v.miss?`還差一點：${v.miss===3?'三':v.miss===2?'兩':'一'}個目標沒照顧好`:'還差一點：組合可以更精簡'}</p>`;})():''}
+ <div class="flips">${A.map((a,i)=>`<div class="fl"><div class="fc" style="--d:${.5+i*.25}s"><div class="ff"><img src="img/${a.id}.jpg" alt=""><span>${a.nick}</span></div><div class="fb" style="--c:${a.c}"><b>${a.name}</b><small>${a.role}：${a.job}</small><em>${S.liked.includes(a.id)?(xq?'✓ 小晴留下了他':'✓ 你右滑了他'):''}</em></div></div></div>`).join('')}</div>
+ ${ok?'':'<p style="margin:0 0 14px;font-size:15px">四位不是要選一位交往，而是各自負責不同用途的錢。</p>'}
+ <button class="cta" data-after>${xq?'看小晴的配對解析':'看我的配對報告'}</button></div>`;
+}
+function rReveal(){
+ const v=evalXQ(),ok=v.perfect;
+ const cov=x=>`<small class="${x[0]==='ok'?'y':x[0]==='w'?'w':'n'}">${x[0]==='ok'?'✓ ':x[0]==='w'?'△ ':'✗ '}${x[1]}</small>`;
+ const head=ok?`<div class="res ok"><b>配對成功！</b><p>小晴留下的阿現、債哥、實哥，剛好照顧到她的三個目標。</p></div>`
+  :`<div class="res no"><b>還差一點</b><p>${v.miss?`小晴有 ${v.miss} 個目標沒照顧好，可以這樣調整：`:'三個目標都有人負責，但組合可以更精簡：'}</p><ul>${v.fix.map(x=>`<li>${x}</li>`).join('')}</ul></div>`;
+ const ans=`<div class="ans"><h4>${ok?'這組選擇，就是小晴的參考解答':'對照：小晴的參考解答'}</h4>
+ <div class="mixb" aria-hidden="true">${['cash','bond','value'].map(k=>`<i style="--c:${byId(k).c};width:${XQMIX[k]}%"></i>`).join('')}</div>
+ <div class="mixl">${['cash','bond','value'].map(k=>`<span>${AV(k,1)}${byId(k).nick} ${XQMIX[k]}%</span>`).join('')}</div>
+ <p>阿現 8 萬（20%）＝緊急預備金 4.5 萬＋旅費 3.5 萬。剩下 32 萬股 7 債 3：債哥 9.6 萬（24%）、實哥 22.4 萬（56%）。換一個人，答案就會不同。</p></div>`;
+ const more=`<h3>最難熬的一年，先講清楚</h3>
+ <div class="goal"><p style="margin:0;color:var(--ink)">用 2019–2025 年的指數資料試算，假設她在冷戰期（2022 年）開始時投入 40 萬，那一年結束時帳面約少 3.2 萬：</p>
+ <p>・以 40 萬整體看約 <span class="hl">−8.0%</span>，在她「跌 10% 會緊張」的界線內。<br>・只看 32 萬長期桶約 −10.0%，剛好碰到這條線；全押成哥則約 −29.1%。<br>・這是整年結算的數字，年中最低點可能跌得更深。</p>
+ <p>所以要事先知道最壞的一年長什麼樣子。生活費和旅費已經交給阿現，她不必在低點賣掉，在這段資料裡，撐過冷戰期才等到復合。過去績效不代表未來表現。</p></div>
+ <div class="goal"><p style="margin:0;color:var(--ink)">冷戰期債哥自己也跌了約 16%。</p><p>那一年利率上升，股債同跌。股債節奏不同是長期的傾向，不保證每一年都互補；分散能降低波動，不能消除風險。</p></div>
+ <div class="goal"><p style="margin:0;color:var(--ink)">接下來每個月：定期定額</p><p>月薪扣掉生活費還有結餘。先把緊急預備金從 3 個月補到 6 個月，再用定期定額持續投入長期桶，不必猜什麼時候進場。</p></div>`;
+ return `<div class="pad rep"><h2>小晴的配對解析</h2>${head}
+ <h3>她的 40 萬，分成三桶</h3>
+ <div class="goal"><h4>想要安全感：4.5 萬 ${cov(v.g[0])}</h4>${chipsOf(['cash'])}<p>3 個月生活費的緊急預備金。隨時拿得到、不會波動，其他投資才不會被迫在下跌時賣掉。</p></div>
+ <div class="goal"><h4>明年去日本：3.5 萬 ${cov(v.g[1])}</h4>${chipsOf(['cash'])}<p>一年內要用的錢，遇到下跌沒有時間等回來；連債哥在升息時都可能下跌。</p></div>
+ <div class="goal"><h4>老了不用靠別人：32 萬 ${cov(v.g[2])}</h4>${chipsOf(['value','bond'])}<p>時間有 30 年以上，需要股票幫她長大。成哥和實哥都是股票，常常同漲同跌，兩個都選，分散效果有限。她跌 10% 就會緊張：2022 年的冷戰期，實哥跌約 7.5%、成哥跌約 29.1%，所以配慢熱的實哥，再加上節奏和股票不同的債哥。代價是可能少賺不少：2019–2025 年全程成哥約 +285%、實哥約 +122%。</p></div>
+ ${ans}${ok?more:''}
+ <p class="core">值得終生託付的，不一定是一個人，而是一個組合。</p>
+ <p class="note">以上依小晴的虛構條件所做的教學示意，不構成投資建議。</p>
+ <div class="two">${ok?'<button class="cta" data-stress>把這組帶去壓力測試</button>':'<button class="cta" data-retry>重新幫小晴配對</button><button class="ghost" data-stress>先把這組帶去壓力測試</button>'}<button class="ghost" data-me>換我自己測</button></div></div>`;
+}
+function rBuckets(){
+ const a=S.ans,here=a.H<=2?'s':'l';
+ return BK.map(b=>{
+  let tag='';
+  if(b.id==='e')tag=a.E?'<small class="y">已存好</small>':'<small class="n">先補這一桶</small>';
+  else if(b.id===here)tag='<small class="n">這筆錢在這一桶</small>';
+  return `<div class="goal${tag&&!(b.id==='e'&&a.E)?' hi':''}"><h4>${b.t} ${tag}</h4>${chipsOf(b.k)}<p>${b.d}</p></div>`;}).join('');
+}
+function rReport(){
+ const t=ptype();
+ const rows=S.liked.map(k=>{const a=byId(k),m=compat(k);return `<div class="lk" style="--c:${a.c}"><span class="dot"></span><span><b style="font:inherit;font-weight:700">${a.nick}</b>　${a.name}</span><b>${m.s}%</b><div class="bar"><i style="width:${m.s}%"></i></div><small>${m.lab}：${m.why}</small></div>`}).join('');
+ return `<div class="pad rep"><h2>你的配對報告</h2><p class="mut">${t.n}｜喜歡 ${S.liked.length} 位、略過 ${S.passed.length} 位</p>
+ <h3>你喜歡的追求者（契合度為示意）</h3>${rows||'<p class="empty">這次沒有喜歡的追求者。</p>'}
+ <h3>分散檢查</h3><ul class="chk">${checks().map(([ok,x])=>`<li class="${ok?'ok':'warn'}">${ok?ICOK:ICW}<span>${x}</span></li>`).join('')}</ul>
+ <h3>先分桶，再配對</h3><p class="note">不同用途的錢，交給不同的追求者。</p>${rBuckets()}
+ <p class="core">沒有完美的資產，只有適合你的組合。</p>
+ <p class="note">契合度依四題簡化測驗計算，是教學示意，不是金融機構正式的適合度評估。</p>
+ <div class="two"><button class="cta" data-stress>帶這組去壓力測試</button><button class="ghost" data-restart>重新配對</button></div></div>`;
+}
+function render(){
+ if(S.step==='swipe'&&S.i>=A.length)S.step='twist';
+ const V={start:rStart,story:rStory,q:rQuiz,type:rType,swipe:rSwipe,twist:rTwist,reveal:rReveal,report:rReport};
+ scr.innerHTML=(V[S.step]||rStart)();
+ scr.scrollTop=0;
+ if(!reduce&&scr.firstElementChild&&S.step!=='swipe')scr.firstElementChild.classList.add('enter');
+ if(S.step==='twist'&&!reduce){
+  const ph=scr.closest('.phone');ph.classList.remove('glow');void ph.offsetWidth;ph.classList.add('glow');
+  const f=document.createElement('div');f.className='flash';ph.appendChild(f);setTimeout(()=>f.remove(),900);
+  if(isXQAns()){const mob=matchMedia('(max-width:600px)').matches,host=mob?document.body:ph;for(let i=0;i<(mob?18:14);i++){const h=document.createElement('i');h.className='hrt'+(mob?' fx':'');const z=(mob?18:14)+Math.random()*16;h.style.cssText=`left:${5+Math.random()*85}%;width:${z}px;height:${z}px;animation-delay:${.3+Math.random()*.9}s;--r:${Math.round(Math.random()*60-30)}deg`;h.innerHTML=ICH;host.appendChild(h);setTimeout(()=>h.remove(),4000);}}
+ }
+ $('moral').classList.toggle('show',['twist','reveal','report'].includes(S.step));
+ const L={start:'選擇玩法',story:'女主角檔案',q:`建立檔案 ${S.q+1}/4`,type:'你的檔案',swipe:`配對中 ${S.i+1}/4`,twist:'反轉時刻',reveal:'配對解析',report:'配對報告'};
+ $('step').textContent=L[S.step]||'';
+ if(S.step==='swipe')bindDrag();
+ sides();
+}
+const STEPN={start:-1,story:0,q:0,type:0,swipe:1,twist:2,reveal:2,report:2};
+const HOW=L=>{const n=S.stressed?3:(STEPN[S.step]??-1);return L.map((t,i)=>`<li class="${i===n?'on':i<n?'ok':''}">${t}</li>`).join('');};
+function sides(){
+ const me=S.mode==='me';
+ if(!me){
+  $('left').innerHTML=`<h2>女主角：小晴</h2><div class="hero">${HEROINE}<p>${XQ.bio}</p></div>
+  <ul class="goals">${XQ.goals.map(([t,d])=>`<li><b>${t}</b>${d}</li>`).join('')}</ul>
+  <div class="badge"><b style="font-size:16px;color:var(--ink)">她的個性</b>${XQ.mind}</div>
+  <div class="foot"><b>怎麼玩</b><ol class="how">${HOW(['看小晴的故事','幫她滑過四位追求者','反轉時刻與配對解析','把組合帶去壓力測試'])}</ol></div>`;
+ }else{
+  const a=S.ans,v=(m,k)=>k in a?m[a[k]]:'尚未回答',done='E' in a,t=done?ptype():null,TY=['安全感優先','穩健陪伴','平衡成長','積極追夢'],ti=done?TY.indexOf(t.n.replace('型','')):-1;
+  $('left').innerHTML=`<h2>你的投資人檔案</h2><dl class="rows">${[['使用期間',v(HL,'H')],['可承受下跌',v(TL,'T')],['目標',v(GL,'G')],['緊急預備金',v(EL,'E')]].map(([d,x])=>`<div><dt>${d}</dt><dd>${x}</dd></div>`).join('')}</dl>
+  <p class="mut" style="font-size:14px">風險屬性光譜</p><div class="spec">${TY.map((x,i)=>`<i class="${i===ti?'on':''}"></i>`).join('')}${TY.map((x,i)=>`<b class="${i===ti?'on':''}">${x}</b>`).join('')}</div>
+  ${done?`<div class="badge">你是<b>${t.n}</b>${t.d}</div>`:'<p class="empty">回答完四題，就會看到你落在光譜的哪裡。</p>'}
+  <div class="foot"><b>怎麼玩</b><ol class="how">${HOW(['回答四題，建立檔案','認識四位追求者，喜歡就往右滑','反轉時刻與配對報告','把組合帶去壓力測試'])}</ol></div>`;
+ }
+ $('mine').innerHTML=A.map((x,i)=>{const lk=S.liked.includes(x.id),ps=S.passed.includes(x.id),now=S.step==='swipe'&&i===S.i&&!lk;
+  if(lk){const r=me?`<b>${compat(x.id).s}%</b>`:'<span class="st2" style="color:var(--mark);font-weight:700">已選</span>';return `<li>${AV(x.id)}<span>${x.nick}<br><small>${x.name}${me?'・'+compat(x.id).lab:''}</small></span>${r}</li>`;}
+  const r=ps?'<span class="st2">略過</span>':now?'<span class="st2 now">配對中</span>':'<span class="st2">尚未見面</span>';
+  return `<li class="${now?'':'off'}">${AV(x.id)}<span>${x.nick}<br><small>${x.name}</small></span>${r}</li>`;}).join('');
+}
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;scr.appendChild(d);setTimeout(()=>d.remove(),2000);}
+function sheet(a){
+ const m=compat(a.id);
+ const el=document.createElement('div');
+ el.innerHTML=`<div class="veil"></div><div class="sheet" role="dialog" aria-label="配對結果"><p class="mut">${a.nick} × 你｜契合度（示意）</p><p class="pct">${m.s}%</p><p class="lbl">${m.lab}</p><p style="margin:0">${m.why}</p>
+ <dl class="mini"><div><dt>最適合</dt><dd>${a.fit}</dd></div><div><dt>不適合</dt><dd>${a.unfit}</dd></div><div><dt>歷史資料</dt><dd>${a.fact}</dd></div></dl>
+ <button class="cta" data-next>${S.i+1<A.length?'下一位':'繼續'}</button></div>`;
+ scr.appendChild(el);scr.querySelector('[data-next]').focus();
+}
+function decide(like){
+ if(busy||S.step!=='swipe')return;busy=true;
+ const a=A[S.i],c=scr.querySelector('.card.top');
+ if(c){const st=c.querySelector(like?'.like':'.nope');if(st)st.style.opacity=1;c.style.transition='transform .28s ease';c.style.transform=`translateX(${like?520:-520}px) rotate(${like?24:-24}deg)`;}
+ setTimeout(()=>{busy=false;
+  if(like){S.liked.push(a.id);
+   if(S.mode==='me'){sides();sheet(a);}
+   else{S.i++;render();toast(`小晴留下了${a.nick}`);}}
+  else{S.passed.push(a.id);S.i++;render();if(S.mode==='me'){const m=compat(a.id);if(m.s>=75)toast(`你略過了契合度 ${m.s}% 的${a.nick}`);}}
+ },reduce?0:280);
+}
+function bindDrag(){
+ const c=scr.querySelector('.card.top');if(!c)return;
+ let x0=null,dx=0;
+ const lk=c.querySelector('.like'),np=c.querySelector('.nope');
+ c.addEventListener('pointerdown',e=>{x0=e.clientX;dx=0;c.setPointerCapture(e.pointerId);c.style.transition='none';});
+ c.addEventListener('pointermove',e=>{if(x0===null)return;dx=e.clientX-x0;c.style.transform=`translateX(${dx}px) rotate(${dx/18}deg)`;lk.style.opacity=Math.max(0,Math.min(1,dx/90));np.style.opacity=Math.max(0,Math.min(1,-dx/90));});
+ const end=()=>{if(x0===null)return;x0=null;c.style.transition='';if(Math.abs(dx)>90)decide(dx>0);else{c.style.transform='';lk.style.opacity=0;np.style.opacity=0;}};
+ c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end);
+}
+function go(mode){S=fresh();S.mode=mode;if(mode==='xq'){S.step='story';S.ans={...XQ.ans};}else S.step='q';render();}
+scr.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.mode)go(d.mode);
+ else if(d.a!==undefined){const q=Q[S.q];S.ans[q.k]=q.o[+d.a][1];if(S.q<Q.length-1)S.q++;else S.step='type';render();}
+ else if('back' in d){if(S.q>0)S.q--;else{S=fresh();}render();}
+ else if('go' in d){S.step='swipe';render();}
+ else if(d.act!==undefined)decide(d.act==='1');
+ else if('next' in d){S.i++;render();}
+ else if('after' in d){S.step=S.mode==='xq'?'reveal':'report';render();}
+ else if('retry' in d)go('xq');
+ else if('me' in d)go('me');
+ else if('restart' in d)go('me');
+ else if('stress' in d)toStress();
+});
+$('reset').addEventListener('click',()=>{S=fresh();render();});
+$('todata').addEventListener('click',()=>{$('data').open=true;});
+document.addEventListener('keydown',e=>{
+ if(S.step!=='swipe'||busy||scr.querySelector('.sheet'))return;
+ const t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'))return;
+ if(!t.closest||!(t.closest('.phone')||t===document.body))return;
+ if(e.key==='ArrowRight'){e.preventDefault();decide(true);}
+ if(e.key==='ArrowLeft'){e.preventDefault();decide(false);}
+});
+
+const TB={cash:['緊急預備金、3 年內要用的錢','長期會被通膨吃掉'],bond:['想降低整體波動的錢','升息時也會跌'],growth:['7 年以上不用的錢','跌起來最兇'],value:['3 年以上不用的錢','大盤跌時一樣跌']};
+$('tbl').innerHTML=`<thead><tr><th>追求者</th>${STAT.map(x=>`<th>${x[1]}</th>`).join('')}<th>適合的錢</th><th>地雷</th></tr></thead><tbody>${A.map(a=>`<tr><td><span class="who">${AV(a.id)}<span>${a.nick}<small>${a.name}</small></span></span></td>${STAT.map(([k,l])=>`<td class="n" data-l="${l}">${meter(a.st[k],a.c)}</td>`).join('')}<td data-l="適合的錢">${TB[a.id][0]}</td><td data-l="地雷">${TB[a.id][1]}</td></tr>`).join('')}</tbody>`;
+
+const money=v=>v>=10000?(Math.round(v/1000)/10).toLocaleString('zh-TW')+' 萬':Math.round(v).toLocaleString('zh-TW')+' 元';
+function calc(){
+ const n=id=>Math.max(0,+$(id).value||0);
+ const sav=n('c-sav'),exp=n('c-exp'),mon=+$('c-mon').value,need=n('c-short');
+ const eT=exp*mon,e=Math.min(sav,eT),sT=need,sv=Math.min(sav-e,sT),l=Math.max(0,sav-e-sv);
+ $('o-e').textContent=money(e);$('o-s').textContent=money(sv);$('o-l').textContent=money(l);
+ let t;
+ if(!sav)t='先存第一筆緊急預備金。';
+ else if(e<eT)t=`緊急預備金還差 ${money(eT-e)}，先存滿再投資。`;
+ else if(sv<sT)t=`3 年內要用的錢還差 ${money(sT-sv)}，先存滿再投資。`;
+ else if(!l)t='前兩桶剛好存滿，還沒有可以長期投資的錢。';
+ else t=`長期桶 ${money(l)}，占存款 ${Math.round(l/sav*100)}%，這些才適合交給股債組合。`;
+ $('cmsg').textContent=t;
+}
+[['w-e',['cash']],['w-s',['cash']],['w-l',['bond','value','growth']]].forEach(([id,L])=>$(id).innerHTML=L.map(k=>`<span>${AV(k,1)}${byId(k).nick}</span>`).join(''));
+['c-sav','c-exp','c-mon','c-short'].forEach(id=>$(id).addEventListener('input',calc));calc();
+const K=['cash','bond','value','growth'];
+const YR={cash:[0,0,0,0,0,0,0],bond:[14.54,9.89,-1.04,-15.76,8.52,2.13,7.77],value:[26.54,2.80,25.16,-7.54,11.46,14.37,15.91],growth:[36.39,38.49,27.60,-29.14,42.68,33.36,18.56]};
+const SEG=[[0,3],[3,4],[4,7]];
+const PR={};K.forEach(k=>{PR[k]=SEG.map(([a,b])=>YR[k].slice(a,b).reduce((s,x)=>s*(1+x/100),1)-1);});
+const PN=['熱戀期','冷戰期','復合期'],PD=['2019–2021・3 年','2022・1 年','2023–2025・3 年'],PS=['股票一路大漲','三位一起下跌','留下來的才等到回升'];
+const PRE=[['股6債4',{cash:0,bond:40,value:30,growth:30}],['小晴的參考解答',{...XQMIX}],['小晴的長期桶',{cash:0,bond:30,value:70,growth:0}],['全押成長型',{cash:0,bond:0,value:0,growth:100}],['全放現金',{cash:100,bond:0,value:0,growth:0}]];
+let W={cash:0,bond:40,value:30,growth:30},C={...W};
+const fmt=v=>(v>=0?'+':'−')+Math.abs(v*100).toFixed(1)+'%';
+const sum=o=>K.reduce((s,k)=>s+o[k],0);
+const mixOf=w=>{const tot=sum(w);if(!tot)return null;const m=[0,1,2].map(p=>K.reduce((s,k)=>s+w[k]/tot*PR[k][p],0));return {m,full:m.reduce((s,r)=>s*(1+r),1)-1};};
+$('sliders').innerHTML=K.map(k=>{const a=byId(k);return `<div class="sl"><label for="n-${k}">${AV(k,1)}${a.nick}・${a.name}</label><span class="pc"><input type="number" id="n-${k}" min="0" max="100" step="1" inputmode="numeric" value="${W[k]}">%</span><input type="range" id="w-${k}" min="0" max="100" step="1" value="${W[k]}" aria-label="${a.nick}的比例"></div>`}).join('');
+$('pre').innerHTML=PRE.map(([n],i)=>`<button data-p="${i}">${n}</button>`).join('');
+const clamp=v=>Math.max(0,Math.min(100,Math.round(+v||0)));
+K.forEach(k=>{
+ $('w-'+k).addEventListener('input',e=>{W[k]=clamp(e.target.value);$('n-'+k).value=W[k];markPre(-1);tally();});
+ $('n-'+k).addEventListener('input',e=>{W[k]=clamp(e.target.value);$('w-'+k).value=W[k];markPre(-1);tally();});
+ $('n-'+k).addEventListener('change',e=>{e.target.value=W[k];});
+});
+$('pre').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;W={...PRE[+b.dataset.p][1]};apply();markPre(+b.dataset.p);$('pnote').textContent=+b.dataset.p===1?XQNOTE:+b.dataset.p===2?LTNOTE:PNOTE;});
+$('cf').addEventListener('click',()=>{if(sum(W)!==100)return;C={...W};tally();drawStress();});
+function sync(){K.forEach(k=>{$('w-'+k).value=W[k];$('n-'+k).value=W[k];});}
+function apply(){C={...W};sync();tally();drawStress();}
+function markPre(i){[...$('pre').children].forEach((b,j)=>b.classList.toggle('on',j===i));}
+function tally(){
+ const t=sum(W),same=K.every(k=>W[k]===C[k]);
+ $('tsum').textContent=t+'%';
+ $('tot').classList.toggle('bad',t!==100);
+ $('cf').disabled=t!==100||same;
+ $('tmsg').textContent=t<100?`還差 ${100-t}%`:t>100?`超過 ${t-100}%`:same?'':'按「確認組合」更新結果';
+}
+function roll(el,v){
+ const from=el._v??0;el._v=v;cancelAnimationFrame(el._raf);clearTimeout(el._to);
+ if(reduce||from===v){el.textContent=fmt(v);return;}
+ let t0=null;const D=600;
+ const f=t=>{if(t0===null)t0=t;const k=Math.max(0,Math.min(1,(t-t0)/D)),e=1-Math.pow(1-k,3);el.textContent=fmt(from+(v-from)*e);if(k<1)el._raf=requestAnimationFrame(f);};
+ el._raf=requestAnimationFrame(f);
+ el._to=setTimeout(()=>{cancelAnimationFrame(el._raf);el.textContent=fmt(v);},D+150);
+}
+function drawStress(){
+ const r=mixOf(C);
+ $('cur').textContent='目前顯示的組合：'+K.map(k=>`${byId(k).nick} ${C[k]}%`).join('、');
+ if(!r){$('roB').textContent='0.0%';$('roF').textContent='0.0%';$('bars').innerHTML='';$('ins').textContent='請至少放一點比例，才能開始測試。';return;}
+ const sh={};K.forEach(k=>sh[k]=C[k]/sum(C));
+ const mix=r.m,full=r.full,g=PR.growth,gf=g.reduce((s,x)=>s*(1+x),1)-1;
+ roll($('roB'),mix[1]);$('roBg').textContent='全押成長型：'+fmt(g[1]);
+ roll($('roF'),full);$('roFg').textContent='全押成長型：'+fmt(gf);
+ const M=Math.max(.1,...mix.map(Math.abs),...g.map(Math.abs));
+ const bar=(v,c)=>`<div class="tr"><i class="${c}" style="${v>=0?'left':'right'}:50%;width:${Math.abs(v)/M*50}%;transform-origin:${v>=0?'left':'right'}"></i></div>`;
+ $('bars').innerHTML=PN.map((n,i)=>`<div class="br"><div class="bl"><b>${n}</b><small>${PS[i]}</small><small>${PD[i]}</small></div><div>${bar(mix[i],'me')}${bar(g[i],'gr')}</div><div class="bv"><span>${fmt(mix[i])}</span><span>${fmt(g[i])}</span></div></div>`).join('');
+ let t;
+ if(sh.growth>.999)t='全程報酬最高，但冷戰期要撐過約 29% 的下跌。';
+ else if(sh.cash>.999)t='不會跌，但也沒有長大，還要面對通膨。';
+ else{const dB=(mix[1]-g[1])*100,dF=(gf-full)*100;t=`比全押成長型：冷戰期少跌 ${dB.toFixed(1)} 個百分點，全程少賺 ${dF.toFixed(1)} 個百分點。`;
+  if(sh.bond>0)t+='冷戰期債哥也跌約 16%，分散不能消除風險。';}
+ $('ins').textContent=t;
+}
+function toStress(){
+ S.stressed=true;sides();
+ const L=S.liked;
+ if(isXQAns()){W={...XQMIX};apply();markPre(1);$('pnote').textContent='已套用'+XQNOTE;}
+ else if(L.length){const b=Math.floor(100/L.length),rem=100-b*L.length;K.forEach(k=>W[k]=0);L.forEach((k,i)=>W[k]=b+(i<rem?1:0));markPre(-1);apply();
+  $('pnote').textContent=`已套用：${L.map(k=>byId(k).nick).join('、')}平均分配。現金以 0% 計算。`;}
+ else $('pnote').textContent='沒有右滑任何人，維持原本的組合。';
+ $('stress').scrollIntoView({behavior:reduce?'auto':'smooth'});
+}
+
+const CLK=new Intl.DateTimeFormat('zh-TW',{timeZone:'Asia/Taipei',hour:'numeric',minute:'2-digit',hourCycle:'h23'});
+const tick=()=>{try{const p={};CLK.formatToParts(new Date()).forEach(x=>p[x.type]=x.value);$('clk').textContent=(+p.hour)+':'+p.minute;}catch(e){}};
+tick();setInterval(tick,10000);
+if(!reduce&&'IntersectionObserver' in window){
+ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}}),{threshold:.12});
+ document.querySelectorAll('#suitors .wrap,#stress .wrap,#lesson .wrap>*,#refs .wrap').forEach(el=>{el.classList.add('rv');io.observe(el);});
+}
+const boot=d=>{
+ if(d&&d.S)S=d.S;else if(location.hash==='#xiaoqing'){S=fresh();S.mode='xq';S.step='story';S.ans={...XQ.ans};}
+ if(d&&d.W)W=d.W;if(d&&d.C)C=d.C;
+ sync();render();tally();drawStress();markPre(d&&d.C?-1:0);
+};
+window.claude?.hot?.snapshot?.(()=>({S,W,C}));
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
