@@ -317,7 +317,8 @@ td .who small{display:block;font-weight:400;color:var(--mute);font-size:13px}
 .three div{background:light-dark(#ffe4ea,#3a1726);border-radius:18px;padding:20px 22px}
 .three h3{margin:0 0 8px;font-size:18px;color:var(--rose-deep)}
 .three p{margin:0;color:var(--rose-ink);font-size:15px;line-height:1.75}
-.close{margin:26px 0 0;font-size:17px}
+.close{display:flex;gap:14px;align-items:center;margin:22px 0 0;padding:20px 24px;border-radius:20px;background:#4a1027;color:#fff;font-size:17px;font-weight:700;line-height:1.7;box-shadow:0 14px 30px -18px rgba(74,16,39,.7)}
+.close::before{content:"";flex:none;width:30px;height:30px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23ffd23f' d='M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z'/%3E%3C/svg%3E") center/contain no-repeat}
 footer{background:var(--bg);border-top:1px solid var(--line)}
 footer h2{font-size:22px;margin:0 0 10px}
 .warnbox{border:1.5px solid var(--mark);border-radius:16px;padding:16px 18px;margin-bottom:24px}
@@ -477,7 +478,7 @@ details.data>summary small{font-weight:400;color:var(--mute);font-size:14px;marg
     </div>
     <details class="data" id="data">
       <summary>本網站使用的數據<small>來源、換算方式與結果</small></summary>
-      <p class="src">數字取自公開的指數年報酬：成哥用 Russell 1000 成長指數、實哥用 Russell 1000 價值指數（FTSE Russell, 2026），債哥用 Bloomberg 美國公司債指數（Bloomberg, 2025, 2026; YCharts, 2026），皆為含息總報酬、以美元計價。指數只用來代表資產類別，不對應任何商品；以下表格與觀察由本組計算、整理。</p>
+      <p class="src">數字取自公開的指數年報酬：成哥用 Russell 1000 成長指數、實哥用 Russell 1000 價值指數（FTSE Russell, 2026），債哥用 Bloomberg 美國投資等級公司債指數（Loomis, Sayles &amp; Company, 2026），皆為含息總報酬、以美元計價。指數只用來代表資產類別，不對應任何商品；以下表格與觀察由本組計算、整理。</p>
 
       <h3>表 1　各年含息報酬（公開資料）</h3>
       <div class="scroll"><table>
@@ -485,7 +486,7 @@ details.data>summary small{font-weight:400;color:var(--mute);font-size:14px;marg
         <tbody>
           <tr><td>實哥<br><small>Russell 1000 價值指數</small></td><td class="r">+26.54%</td><td class="r">+2.80%</td><td class="r">+25.16%</td><td class="r c">−7.54%</td><td class="r">+11.46%</td><td class="r">+14.37%</td><td class="r">+15.91%</td></tr>
           <tr><td>成哥<br><small>Russell 1000 成長指數</small></td><td class="r">+36.39%</td><td class="r">+38.49%</td><td class="r">+27.60%</td><td class="r c">−29.14%</td><td class="r">+42.68%</td><td class="r">+33.36%</td><td class="r">+18.56%</td></tr>
-          <tr><td>債哥<br><small>Bloomberg 美國公司債指數</small></td><td class="r">+14.54%</td><td class="r">+9.89%</td><td class="r">−1.04%</td><td class="r c">−15.76%</td><td class="r">+8.52%</td><td class="r">+2.13%</td><td class="r">+7.77%</td></tr>
+          <tr><td>債哥<br><small>Bloomberg 美國投資等級公司債指數</small></td><td class="r">+14.54%</td><td class="r">+9.89%</td><td class="r">−1.04%</td><td class="r c">−15.76%</td><td class="r">+8.52%</td><td class="r">+2.13%</td><td class="r">+7.77%</td></tr>
         </tbody>
       </table></div>
 
@@ -523,10 +524,8 @@ details.data>summary small{font-weight:400;color:var(--mute);font-size:14px;marg
     </details>
     <h2>參考文獻</h2>
     <ul class="refs">
-      <li>Bloomberg. (2025, January 16). <i>Looking back at 2024: Fixed income</i>. Bloomberg Professional Services.</li>
-      <li>Bloomberg. (2026, January 15). <i>Looking back at 2025: Fixed income</i>. Bloomberg Professional Services.</li>
       <li>FTSE Russell. (2026). <i>Russell U.S. growth and value indexes: Performance quilt</i> [Data as of September 30, 2026]. LSEG. https://www.lseg.com/content/dam/ftse-russell/en_us/documents/other/russell-us-growth-and-value-indexes.pdf</li>
-      <li>YCharts. (2026). <i>Bloomberg US Corporate Total Return</i> [Annual performance]. Retrieved December 1, 2026, from https://ycharts.com/indices/%5EBBUSCOTR</li>
+      <li>Loomis, Sayles &amp; Company. (2026). <i>Investment grade corporate/credit bond: Composite fact sheet</i> [Calendar-year returns of the Bloomberg US Corporate Investment Grade Index, data as of March 31, 2026]. https://loomissayles.com/wp-content/uploads/2026/01/InvestmentGradeCorporateBondComposite-FactSheet.pdf</li>
     </ul>
     <div class="aidis">
       <h3>使用 AI 揭露</h3>
