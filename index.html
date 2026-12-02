@@ -345,6 +345,26 @@ footer h2{font-size:22px;margin:0 0 10px}
 .data td.c{background:light-dark(#fff0f6,#3a1526);font-weight:700}
 .data th small{font-weight:400;font-size:12px}
 .data ul{margin:0;padding-left:1.2em;display:grid;gap:6px;font-size:15px}
+.data table.yt{min-width:760px}
+.yt th,.yt td{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.yt th.nmh,.yt td.nm{text-align:left;position:sticky;left:0;z-index:1;background:var(--bg);white-space:normal;min-width:150px}
+.yt th.g{text-align:center;color:var(--ink);font-weight:700;font-size:14px;border-bottom:0;padding-bottom:2px}
+.yt th small{display:block;font-weight:400;font-size:12px;color:var(--mute)}
+.yt th.yfull{text-align:right;vertical-align:bottom}
+.yt .gs{border-left:2px solid var(--line)}
+.yt td.nm b{display:block}
+.yt td.nm small{display:block;color:var(--mute);font-size:12px;font-weight:400}
+.yt td.nm,.yt td.yfull{vertical-align:middle}
+.yt td.yfull,.yt th.yfull{border-left:2px solid var(--line);background:light-dark(#faf5f7,#24121b)}
+.yt td.yfull{font-weight:900;font-size:15px}
+.yt tr.yr td{border-bottom:0;padding-bottom:4px}
+.yt tr.sum td{text-align:center;font-weight:700;padding-top:4px;background:light-dark(#fff7f9,#21111a)}
+.yt tr.sum td.c{background:light-dark(#fff0f6,#3a1526)}
+.yt tr.sum td small{font-weight:400;font-size:12px;color:var(--mute);margin-right:6px}
+.yt tr.cash td{border-bottom:1px solid var(--line);padding-bottom:12px}
+.yt tr.cash td.gs{text-align:center;color:var(--mute)}
+.data .swipe{display:none}
+@media(max-width:600px){.data .swipe{display:inline;margin-left:4px}}
 .data .f{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px}
 @media(max-width:1000px){.stage{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.phone{grid-column:1/-1;order:-1}.sim{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.nav{position:static}.stage{grid-template-columns:minmax(0,1fr)}.phone{border:0;border-radius:24px;height:auto;min-height:700px}.sbar{display:none}.three,.buckets,.cout{grid-template-columns:minmax(0,1fr)}.cin{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.br{grid-template-columns:minmax(0,1fr) 5em}.br .bl{grid-column:1/-1}table{font-size:14px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:12px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);font-size:13px;text-align:left;flex:none}.stack td:first-child::before{content:none}.deck{margin:12px 10px 0}}
@@ -480,30 +500,27 @@ footer h2{font-size:22px;margin:0 0 10px}
       <h2 class="dh">本網站使用的數據<small>來源、換算方式與結果</small></h2>
       <p class="src">數字取自公開的指數年報酬：成哥用 Russell 1000 成長指數、實哥用 Russell 1000 價值指數（FTSE Russell, 2026），債哥用 Bloomberg 美國投資等級公司債指數（Loomis, Sayles &amp; Company, 2026），皆為含息總報酬、以美元計價。指數只用來代表資產類別，不對應任何商品；以下表格與觀察由本組計算、整理。</p>
 
-      <h3>表 1　各年含息報酬（公開資料）</h3>
-      <div class="scroll"><table>
-        <thead><tr><th>追求者</th><th class="r">2019</th><th class="r">2020</th><th class="r">2021</th><th class="r">2022</th><th class="r">2023</th><th class="r">2024</th><th class="r">2025</th></tr></thead>
+      <h3>表 1　四位追求者的各年報酬與三段行情</h3>
+      <p class="src">各年數字為公開資料；「3 年合計」與「全程」由本組計算。<span class="swipe">表格可左右滑動。</span></p>
+      <div class="scroll"><table class="yt">
+        <thead>
+          <tr><th class="nmh" rowspan="2">追求者</th><th class="g gs" colspan="3">熱戀期<small>2019–2021</small></th><th class="g gs c">冷戰期<small>2022</small></th><th class="g gs" colspan="3">復合期<small>2023–2025</small></th><th class="g yfull" rowspan="2">全程<small>2019–2025・7 年</small></th></tr>
+          <tr><th class="gs">2019</th><th>2020</th><th>2021</th><th class="gs c">2022</th><th class="gs">2023</th><th>2024</th><th>2025</th></tr>
+        </thead>
         <tbody>
-          <tr><td>實哥<br><small>Russell 1000 價值指數</small></td><td class="r">+26.54%</td><td class="r">+2.80%</td><td class="r">+25.16%</td><td class="r c">−7.54%</td><td class="r">+11.46%</td><td class="r">+14.37%</td><td class="r">+15.91%</td></tr>
-          <tr><td>成哥<br><small>Russell 1000 成長指數</small></td><td class="r">+36.39%</td><td class="r">+38.49%</td><td class="r">+27.60%</td><td class="r c">−29.14%</td><td class="r">+42.68%</td><td class="r">+33.36%</td><td class="r">+18.56%</td></tr>
-          <tr><td>債哥<br><small>Bloomberg 美國投資等級公司債指數</small></td><td class="r">+14.54%</td><td class="r">+9.89%</td><td class="r">−1.04%</td><td class="r c">−15.76%</td><td class="r">+8.52%</td><td class="r">+2.13%</td><td class="r">+7.77%</td></tr>
-        </tbody>
-      </table></div>
-
-      <h3>表 2　四位追求者在三段行情的表現（本組計算）</h3>
-      <div class="scroll"><table>
-        <thead><tr><th>追求者</th><th class="r">熱戀期<br><small>2019–2021</small></th><th class="r">冷戰期<br><small>2022</small></th><th class="r">復合期<br><small>2023–2025</small></th><th class="r">全程<br><small>7 年</small></th></tr></thead>
-        <tbody>
-          <tr><td>實哥・價值型</td><td class="r">+62.81%</td><td class="r c">−7.54%</td><td class="r">+47.76%</td><td class="r">+122.43%</td></tr>
-          <tr><td>成哥・成長型</td><td class="r">+141.02%</td><td class="r c">−29.14%</td><td class="r">+125.59%</td><td class="r">+285.28%</td></tr>
-          <tr><td>債哥・投資等級債</td><td class="r">+24.56%</td><td class="r c">−15.76%</td><td class="r">+19.44%</td><td class="r">+25.33%</td></tr>
-          <tr><td>阿現・現金</td><td class="r">0%</td><td class="r c">0%</td><td class="r">0%</td><td class="r">0%（簡化假設）</td></tr>
+          <tr class="yr"><td class="nm" rowspan="2"><b>實哥・價值型</b><small>Russell 1000 價值指數</small></td><td class="gs">+26.54%</td><td >+2.80%</td><td >+25.16%</td><td class="gs c">−7.54%</td><td class="gs">+11.46%</td><td >+14.37%</td><td >+15.91%</td><td class="yfull" rowspan="2">+122.43%</td></tr>
+          <tr class="sum"><td class="gs" colspan="3"><small>3 年合計</small>+62.81%</td><td class="gs c">−7.54%</td><td class="gs" colspan="3"><small>3 年合計</small>+47.76%</td></tr>
+          <tr class="yr"><td class="nm" rowspan="2"><b>成哥・成長型</b><small>Russell 1000 成長指數</small></td><td class="gs">+36.39%</td><td >+38.49%</td><td >+27.60%</td><td class="gs c">−29.14%</td><td class="gs">+42.68%</td><td >+33.36%</td><td >+18.56%</td><td class="yfull" rowspan="2">+285.28%</td></tr>
+          <tr class="sum"><td class="gs" colspan="3"><small>3 年合計</small>+141.02%</td><td class="gs c">−29.14%</td><td class="gs" colspan="3"><small>3 年合計</small>+125.59%</td></tr>
+          <tr class="yr"><td class="nm" rowspan="2"><b>債哥・投資等級債</b><small>Bloomberg 美國投資等級公司債指數</small></td><td class="gs">+14.54%</td><td >+9.89%</td><td >−1.04%</td><td class="gs c">−15.76%</td><td class="gs">+8.52%</td><td >+2.13%</td><td >+7.77%</td><td class="yfull" rowspan="2">+25.33%</td></tr>
+          <tr class="sum"><td class="gs" colspan="3"><small>3 年合計</small>+24.56%</td><td class="gs c">−15.76%</td><td class="gs" colspan="3"><small>3 年合計</small>+19.44%</td></tr>
+          <tr class="yr cash"><td class="nm"><b>阿現・現金</b><small>簡化假設</small></td><td class="gs" colspan="7">每年都以 0% 計算</td><td class="yfull">0%</td></tr>
         </tbody>
       </table></div>
       <p><b>怎麼換算：</b>多年報酬 ＝ 各年（1＋年報酬）連乘後減 1。例：成哥熱戀期 <span class="f">1.3639 × 1.3849 × 1.2760 − 1 ≈ +141.02%</span>。選 2019–2025 年，是因為這 7 年剛好包含連續上漲、2022 年股債同跌，以及之後的回升。</p>
       <p><b>誰跟誰同進退：</b>成哥和實哥都是股票，這 7 年有 6 年同漲、1 年同跌，但幅度可以差很多（2020 年成哥 +38.49%、實哥 +2.80%）。債哥的節奏和股票不完全一樣，但 2022 年升息，三位一起下跌。</p>
 
-      <h3>表 3　組合試算（本組計算）</h3>
+      <h3>表 2　組合試算（本組計算）</h3>
       <p>算法：每一段開始時，組合回到設定的比例；組合該段報酬 ＝ 各資產比例 × 該資產該段報酬的加總；全程報酬 ＝ 三段報酬連乘後減 1。現金以 0% 計算，未扣除費用、交易成本與稅，也未計入匯率變動。</p>
       <div class="scroll"><table>
         <thead><tr><th>組合</th><th class="r">熱戀期</th><th class="r">冷戰期</th><th class="r">復合期</th><th class="r">全程</th></tr></thead>
