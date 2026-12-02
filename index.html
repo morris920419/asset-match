@@ -173,6 +173,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 .goal h4{margin:0 0 6px;font-size:16px;display:flex;justify-content:space-between;gap:8px}
 .goal h4 small{font-weight:700;font-size:13px;white-space:nowrap}
 .goal p{margin:6px 0 0;font-size:14px;line-height:1.55;color:var(--mute)}
+.goal p b{color:var(--ink)}
 .goal .chips{margin:6px 0 0}
 .goal .chips span{padding:3px 10px;font-size:14px}
 .y{color:#0c8599}.n{color:var(--mark)}.w{color:#e67700}
@@ -773,7 +774,7 @@ function rReveal(){
  <h3>她的 40 萬，分成三桶</h3>
  <div class="goal"><h4>想要安全感：4.5 萬 ${cov(v.g[0])}</h4>${chipsOf(['cash'])}<p>3 個月生活費的緊急預備金。隨時拿得到、不會波動，其他投資才不會被迫在下跌時賣掉。</p></div>
  <div class="goal"><h4>明年去日本：3.5 萬 ${cov(v.g[1])}</h4>${chipsOf(['cash'])}<p>一年內要用的錢，遇到下跌沒有時間等回來；連債哥在升息時都可能下跌。</p></div>
- <div class="goal"><h4>老了不用靠別人：32 萬 ${cov(v.g[2])}</h4>${chipsOf(['value','bond'])}<p>時間有 30 年以上，需要股票幫她長大。成哥和實哥都是股票，常常同漲同跌，兩個都選，分散效果有限。她跌 10% 就會緊張：2022 年的冷戰期，實哥跌約 7.5%、成哥跌約 29.1%，所以配慢熱的實哥，再加上節奏和股票不同的債哥。代價是可能少賺不少：2019–2025 年全程成哥約 +285%、實哥約 +122%。</p></div>
+ <div class="goal"><h4>老了不用靠別人：32 萬 ${cov(v.g[2])}</h4>${chipsOf(['value','bond'])}<p>時間有 30 年以上，需要股票幫她長大，所以配慢熱的實哥，再加上節奏和股票不同的債哥。</p><p><b>為什麼不選成哥？</b>她跌 10% 就會緊張。2022 年的冷戰期，成哥跌約 29.1%、實哥跌約 7.5%；參考解答那年整體跌約 8%，只要把全部資金的 16% 從實哥換給成哥，就會擴大到約 11.5%，超過她的底線。成哥和實哥又常常同漲同跌，兩個都選，分散效果有限。</p><p><b>代價：</b>可能少賺不少，2019–2025 年全程成哥約 +285%、實哥約 +122%。等她經驗多了、承受度提高，再用定期定額慢慢加入成哥也不遲。</p></div>
  ${ans}${ok?more:''}
  <p class="core">值得終生託付的，不一定是一個人，而是一個組合。</p>
  <p class="note">以上依小晴的虛構條件所做的教學示意，不構成投資建議。</p>
