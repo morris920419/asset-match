@@ -329,8 +329,8 @@ footer h2{font-size:22px;margin:0 0 10px}
 .aidis p{margin:0;font-size:14px;line-height:1.75;color:var(--mute)}
 .wl{margin:0;padding-left:1.2em;display:grid;gap:8px;font-size:15px;line-height:1.6}
 .wl b{color:var(--ink)}
-details.data>summary{cursor:pointer;font:700 18px/1.4 "Noto Sans TC",sans-serif;margin:0 0 4px}
-details.data>summary small{font-weight:400;color:var(--mute);font-size:14px;margin-left:6px}
+.data .dh{font:900 22px/1.4 "Noto Sans TC",sans-serif;margin:0 0 6px}
+.data .dh small{font-weight:400;color:var(--mute);font-size:14px;margin-left:8px}
 .refs{margin:0;padding:0;list-style:none;display:grid;gap:10px}
 .refs li{padding-left:2em;text-indent:-2em;font-size:15px}
 .fine{font-size:13px;color:var(--mute);margin:20px 0 0}
@@ -476,8 +476,8 @@ details.data>summary small{font-weight:400;color:var(--mute);font-size:14px;marg
         <li><b>可能損失本金。</b>最大損失可能是全部本金。實際投資前，請向金融機構完成風險屬性評估，並詳閱公開說明書與投資人須知。</li>
       </ul>
     </div>
-    <details class="data" id="data">
-      <summary>本網站使用的數據<small>來源、換算方式與結果</small></summary>
+    <section class="data" id="data">
+      <h2 class="dh">本網站使用的數據<small>來源、換算方式與結果</small></h2>
       <p class="src">數字取自公開的指數年報酬：成哥用 Russell 1000 成長指數、實哥用 Russell 1000 價值指數（FTSE Russell, 2026），債哥用 Bloomberg 美國投資等級公司債指數（Loomis, Sayles &amp; Company, 2026），皆為含息總報酬、以美元計價。指數只用來代表資產類別，不對應任何商品；以下表格與觀察由本組計算、整理。</p>
 
       <h3>表 1　各年含息報酬（公開資料）</h3>
@@ -521,7 +521,7 @@ details.data>summary small{font-weight:400;color:var(--mute);font-size:14px;marg
         <li>2022 年債哥跌 15.76%，比實哥的 7.54% 還多，所以長期桶加了債哥，那一年反而多跌（−10.01% 對 −7.54%）。股債節奏不同是長期的傾向，不保證每一年都互補。</li>
       </ul>
 
-    </details>
+    </section>
     <h2>參考文獻</h2>
     <ul class="refs">
       <li>FTSE Russell. (2026). <i>Russell U.S. growth and value indexes: Performance quilt</i> [Data as of September 30, 2026]. LSEG. https://www.lseg.com/content/dam/ftse-russell/en_us/documents/other/russell-us-growth-and-value-indexes.pdf</li>
@@ -830,7 +830,6 @@ scr.addEventListener('click',e=>{
  else if('stress' in d)toStress();
 });
 $('reset').addEventListener('click',()=>{S=fresh();render();});
-$('todata').addEventListener('click',()=>{$('data').open=true;});
 document.addEventListener('keydown',e=>{
  if(S.step!=='swipe'||busy||scr.querySelector('.sheet'))return;
  const t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'))return;
